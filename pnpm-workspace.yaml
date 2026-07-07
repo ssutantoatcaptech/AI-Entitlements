@@ -1,0 +1,4 @@
+allowBuilds:
+  '@captechconsulting/captech-component-library-react': true
+  sharp: true
+  unrs-resolver: true
