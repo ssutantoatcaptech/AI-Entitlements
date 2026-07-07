@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "husky": "^9.1.7"
+  },
+  "dependencies": {
+    "@captechconsulting/captech-component-library-react": "^0.0.2"
+  }
+}

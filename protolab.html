@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FS ProtoLab</title>
+<style>
+  @import url('https://use.typekit.net/yma4yvm.css');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #003865;
+    --navy-mid: #004994;
+    --blue: #005DB9;
+    --blue-light: #00A5DF;
+    --blue-pale: #EBF4FB;
+    --gold: #FDDA24;
+    --gold-light: #FEF3C7;
+    --cyan: #4ECDEF;
+    --green: #059669;
+    --green-pale: #ECFDF5;
+    --purple: #7C3AED;
+    --purple-pale: #F5F3FF;
+    --slate: #333F48;
+    --white: #FFFFFF;
+    --gray-50: #F7F7F7;
+    --gray-100: #F1F5F9;
+    --gray-200: #D9D9D6;
+    --gray-300: #CBD5E1;
+    --gray-400: #757575;
+    --gray-500: #64748B;
+    --gray-600: #475569;
+    --gray-700: #333F48;
+    --gray-900: #282832;
+    --font: 'canada-type-gibson', Helvetica, Arial, sans-serif;
+    --slide-w: 1600;
+    --slide-h: 900;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: #1a1a24;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── 16:9 Viewport Scaling ── */
+  .deck-wrapper {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .deck {
+    width: 1600px;
+    height: 900px;
+    position: relative;
+    transform-origin: center center;
+    box-shadow: 0 12px 60px rgba(0,0,0,0.5);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    display: flex;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    transform: translateX(20px);
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .slide.exiting { opacity: 0; transform: translateX(-20px); }
+
+  /* ── Navigation ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 48px;
+    background: rgba(11, 29, 51, 0.92);
+    backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 200;
+    border-radius: 14px;
+    padding: 0 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-btn {
+    width: 36px; height: 36px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #94A3B8; font-size: 15px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .nav-counter {
+    font-size: 12px; color: #94A3B8; font-weight: 500;
+    min-width: 50px; text-align: center; letter-spacing: 0.5px;
+  }
+  .nav-present {
+    padding: 7px 16px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #94A3B8; font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: var(--font); transition: all 0.2s; margin-left: 8px;
+  }
+  .nav-present:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--gold));
+    z-index: 201; transition: width 0.4s ease;
+  }
+
+  /* ── Shared ── */
+  .slide-footer {
+    position: absolute;
+    bottom: 28px; left: 64px; right: 64px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .slide-footer-line { width: 28px; height: 2px; background: var(--gray-200); }
+  .slide-footer span { font-size: 10px; color: var(--gray-400); letter-spacing: 0.3px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 2.5px;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  /* ═══════════════════════════════════════════
+     SLIDE 1 — TITLE
+     ═══════════════════════════════════════════ */
+  .s1 { background: var(--white); flex-direction: row; }
+
+  .s1-left {
+    flex: 1;
+    padding: 56px 48px 56px 64px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .s1-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue-pale); color: var(--blue);
+    font-size: 12px; font-weight: 600; padding: 5px 14px;
+    border-radius: 20px; margin-bottom: 24px; width: fit-content;
+  }
+  .s1-badge::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; }
+  .s1-title {
+    font-size: 62px; font-weight: 600;
+    color: var(--navy); line-height: 1.02; letter-spacing: -2px; margin-bottom: 14px;
+  }
+  .s1-title span { color: var(--blue); }
+  .s1-sub {
+    font-size: 17px; color: var(--gray-500); font-weight: 400;
+    line-height: 1.55; max-width: 460px; margin-bottom: 40px;
+  }
+
+  .s1-agenda { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
+  .s1-item {
+    display: flex; gap: 14px; align-items: center;
+    padding: 12px 18px; border-radius: 10px;
+    border: 1px solid var(--gray-200); background: var(--gray-50);
+    transition: all 0.2s;
+  }
+  .s1-item:hover { border-color: var(--blue-light); background: var(--blue-pale); transform: translateX(4px); }
+  .s1-item-num {
+    font-size: 12px; font-weight: 600; color: var(--blue);
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--blue-pale); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+  .s1-item-text { font-size: 13px; font-weight: 600; color: var(--navy); letter-spacing: -0.1px; }
+
+  .s1-right {
+    width: 40%;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 40%, #1E3A5F 100%);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .s1-right::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(0,93,185,0.25) 0%, transparent 50%),
+      radial-gradient(circle at 75% 75%, rgba(253,218,36,0.15) 0%, transparent 50%);
+  }
+  .s1-dots {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(5, 12px); gap: 22px;
+  }
+  .s1-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .s1-dot.lit { background: rgba(0,93,185,0.5); }
+  .s1-dot.gold { background: rgba(253,218,36,0.5); }
+  .s1-right-brand {
+    position: absolute; bottom: 56px; left: 0; right: 0; text-align: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 4px;
+    text-transform: uppercase; color: rgba(255,255,255,0.25);
+  }
+
+  /* ═══════════════════════════════════════════
+     SLIDE 2 — WHO WE ARE
+     ═══════════════════════════════════════════ */
+  .s2 {
+    background: var(--white);
+    flex-direction: column;
+    padding: 52px 64px 52px;
+  }
+  .s2 .eyebrow { color: var(--blue); }
+  .s2-title {
+    font-size: 40px; font-weight: 600;
+    color: var(--navy); letter-spacing: -1px; line-height: 1.1; margin-bottom: 6px;
+  }
+  .s2-sub {
+    font-size: 15px; color: var(--gray-500); line-height: 1.55;
+    max-width: 600px; margin-bottom: 36px;
+  }
+
+  .s2-team {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    flex: 1;
+    align-content: start;
+  }
+  .s2-card {
+    padding: 24px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s2-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.06); border-color: var(--blue-light); }
+  .s2-avatar {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: #fff;
+    flex-shrink: 0;
+  }
+  .s2-card:nth-child(1) .s2-avatar { background: var(--blue); }
+  .s2-card:nth-child(2) .s2-avatar { background: var(--cyan); }
+  .s2-card:nth-child(3) .s2-avatar { background: var(--green); }
+  .s2-card:nth-child(4) .s2-avatar { background: var(--purple); }
+  .s2-card-name { font-size: 15px; font-weight: 600; color: var(--navy); letter-spacing: -0.2px; }
+  .s2-card-role { font-size: 12px; color: var(--gray-500); line-height: 1.5; }
+
+  /* ═══════════════════════════════════════════
+     SLIDE 3 — MISSION
+     ═══════════════════════════════════════════ */
+  .s3 {
+    background: var(--gray-50);
+    flex-direction: column;
+    padding: 48px 64px 52px;
+  }
+  .s3 .eyebrow { color: var(--blue); }
+  .s3-title {
+    font-size: 40px; font-weight: 600;
+    color: var(--navy); letter-spacing: -1px; line-height: 1.1; margin-bottom: 6px;
+  }
+  .s3-sub {
+    font-size: 15px; color: var(--gray-500); line-height: 1.55;
+    max-width: 560px; margin-bottom: 32px;
+  }
+
+  .s3-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .s3-pillar {
+    padding: 26px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-pillar:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.06); }
+  .s3-pillar-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+  }
+  .s3-pillar:nth-child(1) .s3-pillar-icon { background: var(--blue-pale); }
+  .s3-pillar:nth-child(2) .s3-pillar-icon { background: var(--purple-pale); }
+  .s3-pillar:nth-child(3) .s3-pillar-icon { background: var(--green-pale); }
+  .s3-pillar h4 {
+    font-size: 16px; font-weight: 600; color: var(--navy);
+    letter-spacing: -0.2px; margin-bottom: 8px;
+  }
+  .s3-pillar p { font-size: 13px; color: var(--gray-500); line-height: 1.6; }
+  .s3-pillar ul {
+    list-style: none; margin-top: 12px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .s3-pillar ul li {
+    font-size: 12px; color: var(--gray-600); padding-left: 14px;
+    position: relative; line-height: 1.45;
+  }
+  .s3-pillar ul li::before {
+    content: ''; position: absolute; left: 0; top: 6px;
+    width: 5px; height: 5px; border-radius: 50%;
+  }
+  .s3-pillar:nth-child(1) ul li::before { background: var(--blue); }
+  .s3-pillar:nth-child(2) ul li::before { background: var(--purple); }
+  .s3-pillar:nth-child(3) ul li::before { background: var(--green); }
+
+  .s3-banner {
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 20px 28px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .s3-banner-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(0,93,185,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .s3-banner p {
+    font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.55;
+  }
+  .s3-banner strong { color: #fff; }
+
+  /* ═══════════════════════════════════════════
+     SLIDE 4 — PROTOTYPE EXAMPLE
+     ═══════════════════════════════════════════ */
+  .s4 {
+    background: var(--white);
+    flex-direction: column;
+    padding: 48px 64px 52px;
+  }
+  .s4 .eyebrow { color: var(--green); }
+  .s4-title {
+    font-size: 36px; font-weight: 600;
+    color: var(--navy); letter-spacing: -0.8px; line-height: 1.1; margin-bottom: 6px;
+  }
+  .s4-sub {
+    font-size: 14px; color: var(--gray-500); line-height: 1.55;
+    max-width: 580px; margin-bottom: 28px;
+  }
+
+  .s4-mockup {
+    flex: 1;
+    background: var(--gray-50);
+    border-radius: 14px;
+    border: 1px solid var(--gray-200);
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    overflow: hidden;
+  }
+
+  .s4-screen {
+    flex: 1;
+    background: var(--white);
+    border-radius: 10px;
+    border: 1px solid var(--gray-200);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  }
+  .s4-screen-bar { display: flex; gap: 5px; margin-bottom: 2px; }
+  .s4-screen-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .s4-screen-dot:nth-child(1) { background: #ff5f57; }
+  .s4-screen-dot:nth-child(2) { background: #ffbd2e; }
+  .s4-screen-dot:nth-child(3) { background: #28c840; }
+  .s4-screen-title { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+  .s4-screen-subtitle { font-size: 11px; color: var(--gray-400); margin-bottom: 6px; }
+  .s4-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .s4-metric {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 8px; padding: 12px;
+  }
+  .s4-metric-label { font-size: 10px; color: var(--gray-400); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .s4-metric-value { font-size: 22px; font-weight: 600; color: var(--navy); margin-top: 3px; letter-spacing: -0.5px; }
+  .s4-metric:nth-child(1) .s4-metric-value { color: var(--blue); }
+  .s4-metric:nth-child(2) .s4-metric-value { color: var(--green); }
+  .s4-metric:nth-child(3) .s4-metric-value { color: var(--slate); }
+  .s4-chart-area {
+    flex: 1;
+    background: linear-gradient(180deg, var(--blue-pale) 0%, transparent 100%);
+    border-radius: 8px; border: 1px solid var(--gray-200);
+    position: relative; overflow: hidden; min-height: 100px;
+  }
+  .s4-chart-line {
+    position: absolute; bottom: 20%; left: 5%; width: 90%; height: 2px;
+    background: var(--blue); border-radius: 1px;
+    transform-origin: left; transform: rotate(-8deg);
+  }
+  .s4-chart-line::before {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50px;
+    background: linear-gradient(180deg, rgba(0,93,185,0.08) 0%, transparent 100%);
+  }
+  .s4-chart-label {
+    position: absolute; bottom: 8px; right: 10px;
+    font-size: 9px; color: var(--gray-400); font-weight: 500;
+  }
+
+  .s4-detail {
+    width: 300px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .s4-detail-title {
+    font-size: 18px; font-weight: 600; color: var(--navy);
+    letter-spacing: -0.4px; line-height: 1.2;
+  }
+  .s4-detail-desc {
+    font-size: 13px; color: var(--gray-500); line-height: 1.6;
+  }
+  .s4-features { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .s4-feature { display: flex; gap: 12px; align-items: flex-start; }
+  .s4-feature-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .s4-feature:nth-child(1) .s4-feature-icon { background: var(--blue-pale); }
+  .s4-feature:nth-child(2) .s4-feature-icon { background: var(--gold-light); }
+  .s4-feature:nth-child(3) .s4-feature-icon { background: var(--green-pale); }
+  .s4-feature:nth-child(4) .s4-feature-icon { background: var(--purple-pale); }
+  .s4-feature h5 { font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 1px; }
+  .s4-feature p { font-size: 11px; color: var(--gray-500); line-height: 1.45; }
+
+  .s4-tag {
+    margin-top: auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 8px;
+    background: var(--green-pale); color: var(--green);
+    font-size: 11px; font-weight: 600; width: fit-content;
+  }
+
+  /* ═══════════════════════════════════════════
+     SLIDE 5 — CALL TO ACTION
+     ═══════════════════════════════════════════ */
+  .s5 {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 40%, #1E3A5F 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .s5::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(0,93,185,0.2) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(253,218,36,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(78,205,239,0.08) 0%, transparent 60%);
+  }
+  .s5-content { position: relative; z-index: 1; max-width: 680px; }
+  .s5 .eyebrow { color: var(--gold); margin-bottom: 16px; }
+  .s5-title {
+    font-size: 58px; font-weight: 600;
+    color: var(--white); line-height: 1.05; letter-spacing: -2px;
+    margin-bottom: 18px;
+  }
+  .s5-title span { color: var(--blue-light); }
+  .s5-desc {
+    font-size: 17px; color: rgba(255,255,255,0.5); line-height: 1.6;
+    max-width: 520px; margin: 0 auto 40px;
+  }
+  .s5-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .s5-btn {
+    padding: 12px 32px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; font-family: var(--font);
+    cursor: pointer; transition: all 0.2s; border: none;
+  }
+  .s5-btn.primary {
+    background: var(--blue); color: #fff;
+    box-shadow: 0 4px 20px rgba(0,93,185,0.3);
+  }
+  .s5-btn.primary:hover { background: var(--blue-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,93,185,0.4); }
+  .s5-btn.secondary {
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .s5-btn.secondary:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  .s5-footer {
+    position: absolute;
+    bottom: 28px; left: 0; right: 0;
+    text-align: center; z-index: 1;
+  }
+  .s5-footer span {
+    font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 0.3px;
+  }
+
+  /* ── Presenter Mode ── */
+  body.presenting { background: #000; }
+  body.presenting .nav-bar { display: none; }
+  body.presenting .progress { display: none; }
+  body.presenting .deck { box-shadow: none; border-radius: 0; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck-wrapper">
+<div class="deck" id="deck">
+
+  <!-- ═══ SLIDE 1 — TITLE + AGENDA ═══ -->
+  <div class="slide s1 active" data-idx="0">
+    <div class="s1-left">
+      <div class="s1-badge">Jan 2026</div>
+      <h1 class="s1-title">FS Proto<span>Lab</span></h1>
+      <p class="s1-sub">An AI enablement team embedded in Financial Services &mdash; using AI to accelerate research, build prototypes, and drive smarter decisions.</p>
+      <div class="s1-agenda">
+        <div class="s1-item">
+          <div class="s1-item-num">01</div>
+          <div class="s1-item-text">Who We Are</div>
+        </div>
+        <div class="s1-item">
+          <div class="s1-item-num">02</div>
+          <div class="s1-item-text">Our Mission</div>
+        </div>
+        <div class="s1-item">
+          <div class="s1-item-num">03</div>
+          <div class="s1-item-text">What We Build</div>
+        </div>
+        <div class="s1-item">
+          <div class="s1-item-num">04</div>
+          <div class="s1-item-text">Your Ideas</div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div class="slide-footer-line"></div>
+        <span>&copy; 2025 CapTech Ventures, Inc. All Rights Reserved.</span>
+      </div>
+    </div>
+    <div class="s1-right">
+      <div class="s1-dots">
+        <div class="s1-dot"></div><div class="s1-dot lit"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+        <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot gold"></div><div class="s1-dot"></div><div class="s1-dot lit"></div>
+        <div class="s1-dot gold"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot lit"></div><div class="s1-dot"></div>
+        <div class="s1-dot"></div><div class="s1-dot lit"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot gold"></div>
+        <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot lit"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+      </div>
+      <div class="s1-right-brand">CapTech</div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 2 — WHO WE ARE ═══ -->
+  <div class="slide s2" data-idx="1">
+    <div class="eyebrow">Meet the Team</div>
+    <h2 class="s2-title">Who is FS ProtoLab</h2>
+    <p class="s2-sub">A small, cross-functional team of builders, researchers, and strategists who use AI to move fast, think deeply, and deliver high-impact work for Financial Services.</p>
+    <div class="s2-team">
+      <div class="s2-card">
+        <div class="s2-avatar">SE</div>
+        <div class="s2-card-name">Scott Ellena</div>
+        <div class="s2-card-role">Leads prototype design and build. Translates complex financial data into compelling, narrative-driven demos.</div>
+      </div>
+      <div class="s2-card">
+        <div class="s2-avatar">EB</div>
+        <div class="s2-card-name">Emerson Beck</div>
+        <div class="s2-card-role">Analytics and data engineering. Ensures prototypes are grounded in realistic data and resilient under scrutiny.</div>
+      </div>
+      <div class="s2-card">
+        <div class="s2-avatar">NY</div>
+        <div class="s2-card-name">Nathan Young</div>
+        <div class="s2-card-role">Intake and prioritization. Connects the dots between opportunity pipeline and ProtoLab capacity.</div>
+      </div>
+      <div class="s2-card">
+        <div class="s2-avatar">+</div>
+        <div class="s2-card-name">Your Name Here</div>
+        <div class="s2-card-role">We're growing. If you're passionate about AI, prototyping, or financial services &mdash; let's talk.</div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="slide-footer-line"></div>
+      <span>&copy; 2025 CapTech Ventures, Inc. All Rights Reserved.</span>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 3 — MISSION ═══ -->
+  <div class="slide s3" data-idx="2">
+    <div class="eyebrow">Our Mission</div>
+    <h2 class="s3-title">AI-Enabled Acceleration</h2>
+    <p class="s3-sub">We're not just a prototype shop. We're the team that uses AI to do things &mdash; faster, deeper, and with more impact.</p>
+
+    <div class="s3-pillars">
+      <div class="s3-pillar">
+        <div class="s3-pillar-icon">&#128269;</div>
+        <h4>Deep Research</h4>
+        <p>AI-powered analysis that surfaces insights in hours, not weeks.</p>
+        <ul>
+          <li>Market and competitive intelligence</li>
+          <li>Client portfolio analysis</li>
+          <li>Regulatory landscape mapping</li>
+          <li>Due diligence acceleration</li>
+        </ul>
+      </div>
+      <div class="s3-pillar">
+        <div class="s3-pillar-icon">&#128218;</div>
+        <h4>AI Adoption Playbooks</h4>
+        <p>Practical guides that help teams adopt AI in their day-to-day workflows.</p>
+        <ul>
+          <li>Use case identification frameworks</li>
+          <li>Tool selection and integration</li>
+          <li>Change management strategies</li>
+          <li>ROI measurement models</li>
+        </ul>
+      </div>
+      <div class="s3-pillar">
+        <div class="s3-pillar-icon">&#9889;</div>
+        <h4>Rapid Prototyping</h4>
+        <p>Working demos that turn abstract ideas into tangible experiences clients can see and touch.</p>
+        <ul>
+          <li>Interactive data dashboards</li>
+          <li>Process automation demos</li>
+          <li>AI-assisted decision tools</li>
+          <li>Proof-of-concept builds</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="s3-banner">
+      <div class="s3-banner-icon">&#127919;</div>
+      <p><strong>The through-line:</strong> every engagement is about using AI to collapse timelines, sharpen thinking, and give our clients an unfair advantage in their decision-making.</p>
+    </div>
+    <div class="slide-footer">
+      <div class="slide-footer-line"></div>
+      <span>&copy; 2025 CapTech Ventures, Inc. All Rights Reserved.</span>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 4 — PROTOTYPE EXAMPLE ═══ -->
+  <div class="slide s4" data-idx="3">
+    <div class="eyebrow">What We Build</div>
+    <h2 class="s4-title">M&amp;A Synergy Manager</h2>
+    <p class="s4-sub">A prototype built in under two weeks that helped close a deal &mdash; by turning abstract synergy estimates into an interactive, data-driven experience.</p>
+
+    <div class="s4-mockup">
+      <div class="s4-screen">
+        <div class="s4-screen-bar">
+          <div class="s4-screen-dot"></div>
+          <div class="s4-screen-dot"></div>
+          <div class="s4-screen-dot"></div>
+        </div>
+        <div class="s4-screen-title">Synergy Tracker Dashboard</div>
+        <div class="s4-screen-subtitle">Post-Acquisition Integration &mdash; Q1 2026</div>
+        <div class="s4-metrics">
+          <div class="s4-metric">
+            <div class="s4-metric-label">Total Synergies</div>
+            <div class="s4-metric-value">$142M</div>
+          </div>
+          <div class="s4-metric">
+            <div class="s4-metric-label">Realized</div>
+            <div class="s4-metric-value">68%</div>
+          </div>
+          <div class="s4-metric">
+            <div class="s4-metric-label">At Risk</div>
+            <div class="s4-metric-value">$12M</div>
+          </div>
+        </div>
+        <div class="s4-chart-area">
+          <div class="s4-chart-line"></div>
+          <div class="s4-chart-label">Synergy realization trend</div>
+        </div>
+      </div>
+
+      <div class="s4-detail">
+        <div class="s4-detail-title">From Concept to<br>Closed Deal</div>
+        <div class="s4-detail-desc">This prototype replaced a static slide deck with an interactive tool the client could explore in real time &mdash; and it tipped the deal.</div>
+        <div class="s4-features">
+          <div class="s4-feature">
+            <div class="s4-feature-icon">&#128200;</div>
+            <div>
+              <h5>Live Data Narrative</h5>
+              <p>Realistic financials that tell a story, not just show numbers.</p>
+            </div>
+          </div>
+          <div class="s4-feature">
+            <div class="s4-feature-icon">&#128337;</div>
+            <div>
+              <h5>Built in &lt;2 Weeks</h5>
+              <p>From intake to pitch-ready in a single sprint cycle.</p>
+            </div>
+          </div>
+          <div class="s4-feature">
+            <div class="s4-feature-icon">&#127919;</div>
+            <div>
+              <h5>Client-Ready Polish</h5>
+              <p>Designed to impress in the room, not just prove a concept.</p>
+            </div>
+          </div>
+          <div class="s4-feature">
+            <div class="s4-feature-icon">&#128640;</div>
+            <div>
+              <h5>Productize-Ready</h5>
+              <p>Architecture that transitions cleanly from demo to delivery.</p>
+            </div>
+          </div>
+        </div>
+        <div class="s4-tag">&#10003;&ensp;This is the kind of thing we build.</div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="slide-footer-line"></div>
+      <span>&copy; 2025 CapTech Ventures, Inc. All Rights Reserved.</span>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 5 — CALL TO ACTION ═══ -->
+  <div class="slide s5" data-idx="4">
+    <div class="s5-content">
+      <div class="eyebrow">What's Next</div>
+      <h2 class="s5-title">What ideas<br>do <span>you</span> have?</h2>
+      <p class="s5-desc">We're looking for the next challenge. Whether it's a client pitch that needs a prototype, a research question that needs AI muscle, or a workflow that needs rethinking &mdash; bring it to us.</p>
+      <div class="s5-actions">
+        <button class="s5-btn primary">Share an Idea</button>
+        <button class="s5-btn secondary">Schedule a Conversation</button>
+      </div>
+    </div>
+    <div class="s5-footer">
+      <span>&copy; 2025 CapTech Ventures, Inc. All Rights Reserved.</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Navigation Bar -->
+<div class="nav-bar" id="navBar">
+  <button class="nav-btn" onclick="prev()" title="Previous">&#9664;</button>
+  <span class="nav-counter" id="counter">1 / 5</span>
+  <button class="nav-btn" onclick="next()" title="Next">&#9654;</button>
+  <button class="nav-present" onclick="togglePresent()">&#9654;&ensp;Present</button>
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  let presenting = false;
+
+  // Scale 1600x900 deck to fit viewport
+  function scaleDeck() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const sw = vw / 1600;
+    const sh = vh / 900;
+    const scale = Math.min(sw, sh) * (presenting ? 1 : 0.92);
+    deck.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', scaleDeck);
+  scaleDeck();
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exiting');
+    current = idx;
+    slides[current].classList.add('active');
+    setTimeout(() => slides.forEach(s => {
+      if (!s.classList.contains('active')) s.classList.remove('exiting');
+    }), 450);
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  function togglePresent() {
+    presenting = !presenting;
+    document.body.classList.toggle('presenting', presenting);
+    if (presenting) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+    setTimeout(scaleDeck, 100);
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && presenting) {
+      presenting = false;
+      document.body.classList.remove('presenting');
+    }
+    setTimeout(scaleDeck, 100);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    if (e.key === 'Escape' && presenting) togglePresent();
+    if (e.key === 'f' || e.key === 'F') togglePresent();
+  });
+
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const d = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(d) > 60) d < 0 ? next() : prev();
+  });
+
+  document.getElementById('progress').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>
