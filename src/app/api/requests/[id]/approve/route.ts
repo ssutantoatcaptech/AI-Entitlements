@@ -90,7 +90,7 @@ export async function POST(
       );
       if (existing.length > 0) {
         const ent = existing[0];
-        const newLimits = { ...ent.limits };
+        const newLimits: Record<string, number> = { ...(ent.limits ?? {}) };
         const field = changes.field as string;
         newLimits[field] = changes.new_value as number;
         updateEntitlement(ent.id, { limits: newLimits });

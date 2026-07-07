@@ -90,7 +90,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
-                    {req.identified_systems.length > 0 && (
+                    {(req.identified_systems?.length ?? 0) > 0 && (
                       <Badge variant="secondary" className="text-xs">
                         {req.identified_systems.length} system(s)
                       </Badge>

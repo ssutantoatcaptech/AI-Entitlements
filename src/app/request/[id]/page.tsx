@@ -84,8 +84,8 @@ function mapRequestToStages(req: EntitlementRequest | null): PipelineStage[] {
     },
     {
       id: "orchestrator", label: "AI Orchestrator", icon: <Brain className="h-4 w-4" />,
-      status: req.identified_systems.length > 0 ? "complete" : getStageStatus(req.status, ["orchestrating", "orchestrating"]),
-      detail: req.identified_systems.length > 0 ? `${req.identified_systems.length} system(s) identified` : undefined,
+      status: (req.identified_systems?.length ?? 0) > 0 ? "complete" : getStageStatus(req.status, ["orchestrating", "orchestrating"]),
+      detail: (req.identified_systems?.length ?? 0) > 0 ? `${req.identified_systems.length} system(s) identified` : undefined,
     },
     {
       id: "agents", label: "System Agents", icon: <Users className="h-4 w-4" />,
