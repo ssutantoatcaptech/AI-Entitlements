@@ -17,7 +17,100 @@
     width: 100%;
   }
 
-  /* Toolbar */
+  /* ─── AI Daily Digest ─── */
+  .ai-digest {
+    background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 14px;
+    padding: var(--sp-20) var(--sp-24);
+    display: flex;
+    gap: var(--sp-16);
+    align-items: flex-start;
+  }
+  .ai-digest__icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+  }
+  .ai-digest__icon svg { width: 18px; height: 18px; }
+  .ai-digest__content { flex: 1; }
+  .ai-digest__label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: #0369a1; margin-bottom: 4px;
+  }
+  .ai-digest__text {
+    font-size: 14px; line-height: 1.6; color: var(--text-primary);
+  }
+  .ai-digest__meta {
+    font-size: 11px; color: var(--text-tertiary); margin-top: 6px;
+  }
+  .ai-digest__stats {
+    display: flex; gap: var(--sp-16); margin-top: var(--sp-12);
+    flex-wrap: wrap;
+  }
+  .ai-digest__stat {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 8px;
+    border: 1px solid #e0f2fe;
+  }
+  .ai-digest__stat-value { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .ai-digest__stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-tertiary); }
+
+  /* ─── Compliance Flags ─── */
+  .compliance-panel {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+  }
+  .compliance-panel__header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--sp-20);
+  }
+  .compliance-panel__title {
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .compliance-panel__title .ai-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: white; padding: 3px 8px; border-radius: 4px;
+  }
+  .compliance-flag {
+    display: flex; align-items: flex-start; gap: var(--sp-16);
+    padding: var(--sp-14) var(--sp-16);
+    border-radius: 10px;
+    margin-bottom: var(--sp-10);
+  }
+  .compliance-flag:last-child { margin-bottom: 0; }
+  .compliance-flag--high { background: #fef2f2; border: 1px solid #fecaca; }
+  .compliance-flag--medium { background: #fffbeb; border: 1px solid #fde68a; }
+  .compliance-flag--low { background: #f0f9ff; border: 1px solid #bae6fd; }
+  .compliance-flag__icon {
+    width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .compliance-flag--high .compliance-flag__icon { background: #fecaca; color: #dc2626; }
+  .compliance-flag--medium .compliance-flag__icon { background: #fde68a; color: #92400e; }
+  .compliance-flag--low .compliance-flag__icon { background: #bae6fd; color: #0369a1; }
+  .compliance-flag__icon svg { width: 14px; height: 14px; }
+  .compliance-flag__content { flex: 1; }
+  .compliance-flag__title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .compliance-flag__desc { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; line-height: 1.5; }
+  .compliance-flag__risk {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-full);
+    white-space: nowrap; align-self: center;
+  }
+  .compliance-flag--high .compliance-flag__risk { background: #fecaca; color: #991b1b; }
+  .compliance-flag--medium .compliance-flag__risk { background: #fde68a; color: #78350f; }
+  .compliance-flag--low .compliance-flag__risk { background: #bae6fd; color: #075985; }
+
+  /* ─── Toolbar ─── */
   .toolbar {
     display: flex;
     align-items: center;
@@ -55,7 +148,6 @@
     box-shadow: 0 0 0 3px var(--color-brand-ring);
   }
   .search-box__input::placeholder { color: var(--text-tertiary); }
-
   .filter-chips {
     display: flex;
     gap: var(--sp-4);
@@ -82,7 +174,6 @@
     border-color: var(--color-brand);
     color: var(--text-inverse);
   }
-
   .results-count {
     margin-left: auto;
     font-size: var(--text-xs);
@@ -90,204 +181,64 @@
     font-weight: 500;
   }
 
-  /* Card Stack */
-  .activity-grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-16);
-    width: 100%;
-  }
-
-  /* Activity Card */
-  .activity-card {
+  /* ─── Audit Entry Table ─── */
+  .audit-table-panel {
     background: var(--color-white);
     border: 1px solid var(--color-border);
     border-radius: 16px;
     padding: var(--sp-24);
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-16);
-    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
-    position: relative;
-    overflow: hidden;
   }
-  .activity-card:hover {
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
-    border-color: transparent;
-    transform: translateY(-2px);
+  .audit-table-panel__title {
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    margin-bottom: var(--sp-20);
   }
-
-  /* Status accent bar */
-  .activity-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--card-accent, var(--color-grey-200));
-    border-radius: var(--radius) var(--radius) 0 0;
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
   }
-
-  .activity-card__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--sp-12);
+  .audit-table th {
+    text-align: left;
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-tertiary);
+    padding: 0 var(--sp-12) var(--sp-12);
+    border-bottom: 1px solid var(--color-grey-200);
   }
-  .activity-card__user {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .audit-table td {
+    padding: var(--sp-12);
+    border-bottom: 1px solid var(--color-grey-100);
+    vertical-align: middle;
   }
-  .activity-card__name {
-    font-size: var(--text-body);
-    font-weight: 600;
-    color: var(--text-primary);
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table__time { font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .audit-table__actor { font-weight: 600; color: var(--text-primary); }
+  .audit-table__action { color: var(--text-secondary); }
+  .audit-table__target { font-weight: 500; color: var(--text-primary); }
+  .audit-table__system {
+    padding: 3px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+    background: var(--color-grey-100); color: var(--text-secondary);
+    display: inline-block;
   }
-  .activity-card__meta {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
-  }
-
-  .activity-card__request {
-    font-size: var(--text-small);
-    font-style: italic;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    padding: var(--sp-12) var(--sp-16);
-    background: var(--color-grey-50);
-    border-radius: var(--radius-sm);
-    border-left: 3px solid var(--color-brand-light);
-  }
-  .activity-card__request::before { content: '\201C'; color: var(--color-brand); font-weight: 600; }
-  .activity-card__request::after { content: '\201D'; color: var(--color-brand); font-weight: 600; }
-
-  /* Progress row */
-  .activity-card__progress {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-12);
-  }
-  .progress-mini {
-    flex: 1;
-    height: 4px;
-    background: var(--color-grey-200);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .progress-mini__fill {
-    height: 100%;
-    border-radius: 2px;
-    transition: width 0.4s ease;
-  }
-  .progress-mini__pct {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--text-tertiary);
-    min-width: 32px;
-    text-align: right;
-  }
-
-  /* Details row */
-  .activity-card__details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-8) var(--sp-16);
-    padding-top: var(--sp-8);
-    border-top: 1px solid var(--color-grey-100);
-  }
-  .detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .detail-item__label {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-tertiary);
-  }
-  .detail-item__value {
-    font-size: var(--text-small);
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-
-  /* Systems tags */
-  .activity-card__systems {
-    display: flex;
-    gap: var(--sp-4);
-    flex-wrap: wrap;
-  }
-  .sys-tag {
-    padding: 3px 10px;
+  .audit-table__risk {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; padding: 3px 8px;
     border-radius: var(--radius-full);
-    font-size: 11px;
-    font-weight: 500;
-    background: var(--color-grey-100);
-    color: var(--text-secondary);
   }
-
-  /* Card footer with action */
-  .activity-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: auto;
-  }
-  .card-time {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
-  }
-  .card-action {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-4);
-    font-family: var(--font);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-brand);
-    text-decoration: none;
-    padding: var(--sp-4) var(--sp-8);
-    border-radius: var(--radius-xs);
-    transition: background var(--transition);
-  }
-  .card-action:hover {
-    background: var(--color-brand-light);
-  }
-  .card-action svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  /* Empty state */
-  .empty-state {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: var(--sp-64) var(--sp-32);
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 16px;
-  }
-  .empty-state svg {
-    width: 40px;
-    height: 40px;
-    color: var(--color-grey-300);
-    margin-bottom: var(--sp-12);
-  }
-  .empty-state p {
-    font-size: var(--text-small);
-    color: var(--text-tertiary);
-    margin-bottom: var(--sp-16);
+  .audit-table__risk--low { background: var(--color-success-bg); color: var(--color-success); }
+  .audit-table__risk--medium { background: #fef8e7; color: #92600a; }
+  .audit-table__risk--high { background: #fef2f2; color: #dc2626; }
+  .audit-table__risk-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: currentColor;
   }
 
   @media (max-width: 768px) {
     .activity-main { padding: var(--sp-32) var(--sp-16); }
     .toolbar { flex-direction: column; align-items: stretch; }
     .search-box { max-width: 100%; }
-    .activity-header { flex-direction: column; align-items: flex-start; }
+    .audit-table { font-size: 12px; }
+    .audit-table th:nth-child(5),
+    .audit-table td:nth-child(5) { display: none; }
   }
 </style>
 </head>
@@ -332,7 +283,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         <span class="nav-label">System Health</span>
       </a>
-      <a href="activity.html" data-nav-id="audit-log">
+      <a href="activity.html" aria-current="page" data-nav-id="audit-log">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span class="nav-label">Audit Log</span>
       </a>
@@ -361,7 +312,7 @@
         <span class="user-profile__avatar">JS</span>
         <div class="user-profile__info">
           <span class="user-profile__name">Jordan Smith</span>
-          <span class="user-profile__role">Admin</span>
+          <span class="user-profile__role">Developer</span>
         </div>
       </a>
     </div>
@@ -370,209 +321,186 @@
   <div class="app-content">
   <header class="page-header-bar">
     <div class="page-header-bar__left">
-      <span class="page-header-bar__eyebrow">Monitor</span>
+      <span class="page-header-bar__eyebrow">Compliance</span>
       <h1 class="page-header-bar__title">Audit Log</h1>
-    </div>
-    <div class="page-header-bar__actions">
-      <a href="submit.html" data-nav-id="submit" class="btn btn-primary">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Request
-      </a>
-      <a href="my-status.html" data-nav-id="my-status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span class="nav-label">My Status</span>
-      </a>
-      <a href="team-status.html" data-nav-id="team-status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-label">Team Status</span>
-      </a>
     </div>
   </header>
   <main id="main-content" class="activity-main">
 
+    <!-- AI Daily Digest -->
+    <div class="ai-digest">
+      <div class="ai-digest__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 1.1-.9 2-2 2h-4a2 2 0 0 1-2-2 4 4 0 0 1 4-4z"/><path d="M8 8v2c0 2.2 1.8 4 4 4s4-1.8 4-4V8"/><path d="M6 14c-1.1.9-2 2.3-2 4v4h16v-4c0-1.7-.9-3.1-2-4"/></svg>
+      </div>
+      <div class="ai-digest__content">
+        <div class="ai-digest__label">AI Daily Digest — July 9, 2026</div>
+        <div class="ai-digest__text">
+          <strong>18 entitlement changes</strong> processed today across 3 companies. All changes passed dual-control validation. One flagged action: bulk wire limit increase for Ford Motor Company (reviewed and approved by Nathan Jewell at 2:14 PM). No policy violations detected. Average provisioning time: 4.2 minutes.
+        </div>
+        <div class="ai-digest__stats">
+          <div class="ai-digest__stat">
+            <span class="ai-digest__stat-value">18</span>
+            <span class="ai-digest__stat-label">Changes Today</span>
+          </div>
+          <div class="ai-digest__stat">
+            <span class="ai-digest__stat-value">0</span>
+            <span class="ai-digest__stat-label">Violations</span>
+          </div>
+          <div class="ai-digest__stat">
+            <span class="ai-digest__stat-value">1</span>
+            <span class="ai-digest__stat-label">Flagged</span>
+          </div>
+          <div class="ai-digest__stat">
+            <span class="ai-digest__stat-value">4.2m</span>
+            <span class="ai-digest__stat-label">Avg Provision</span>
+          </div>
+        </div>
+        <div class="ai-digest__meta">Generated at 10:00 AM &middot; Next digest in 14 hours</div>
+      </div>
+    </div>
+
+    <!-- AI Compliance Flags -->
+    <section class="compliance-panel">
+      <div class="compliance-panel__header">
+        <h3 class="compliance-panel__title">
+          Compliance Flags
+          <span class="ai-badge">AI</span>
+        </h3>
+      </div>
+      <div class="compliance-flag compliance-flag--medium">
+        <div class="compliance-flag__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="compliance-flag__content">
+          <div class="compliance-flag__title">Bulk wire limit increase — Ford Motor Company</div>
+          <div class="compliance-flag__desc">Steve Sutanto requested a $500K → $2M wire limit increase across 3 accounts. Approved by Nathan Jewell (single approver). Policy recommends dual approval for changes exceeding $1M threshold.</div>
+        </div>
+        <span class="compliance-flag__risk">Medium Risk</span>
+      </div>
+      <div class="compliance-flag compliance-flag--low">
+        <div class="compliance-flag__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="compliance-flag__content">
+          <div class="compliance-flag__title">After-hours access modification — Acme Corp</div>
+          <div class="compliance-flag__desc">Anna Lam's ACH entitlements were modified at 11:42 PM EST. While the change itself is low-sensitivity, the timing is unusual for this account (95th percentile deviation from typical hours).</div>
+        </div>
+        <span class="compliance-flag__risk">Low Risk</span>
+      </div>
+      <div class="compliance-flag compliance-flag--low">
+        <div class="compliance-flag__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="compliance-flag__content">
+          <div class="compliance-flag__title">New authorized signer added without IDV retry</div>
+          <div class="compliance-flag__desc">Emerson Clarke (GlobalTech) was added as authorized signer. IDV passed on first attempt — no concern, but flagged because previous signers from this company required 2+ attempts.</div>
+        </div>
+        <span class="compliance-flag__risk">Info</span>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
     <div class="toolbar">
       <div class="search-box">
         <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" class="search-box__input" id="search-input" placeholder="Search requests..." aria-label="Search requests">
+        <input type="text" class="search-box__input" placeholder="Search audit entries..." aria-label="Search audit log">
       </div>
-      <div class="filter-chips" id="filter-chips">
+      <div class="filter-chips">
         <button class="filter-chip active" data-filter="all">All</button>
-        <button class="filter-chip" data-filter="in-progress">In Progress</button>
-        <button class="filter-chip" data-filter="awaiting">Awaiting</button>
-        <button class="filter-chip" data-filter="complete">Complete</button>
-        <button class="filter-chip" data-filter="failed">Rejected</button>
+        <button class="filter-chip" data-filter="granted">Granted</button>
+        <button class="filter-chip" data-filter="revoked">Revoked</button>
+        <button class="filter-chip" data-filter="modified">Modified</button>
+        <button class="filter-chip" data-filter="flagged">Flagged</button>
       </div>
-      <span class="results-count" id="results-count">0 requests</span>
+      <span class="results-count">18 entries today</span>
     </div>
 
-    <div class="activity-grid" id="activity-grid"></div>
+    <!-- Audit Entry Table -->
+    <section class="audit-table-panel">
+      <h3 class="audit-table-panel__title">Entitlement Changes</h3>
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Target / System</th>
+            <th>AI Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="audit-table__time">10:02 AM</td>
+            <td class="audit-table__actor">System (Auto)</td>
+            <td class="audit-table__action">Provisioned wire transfer access</td>
+            <td><span class="audit-table__target">Jenna Dorsey</span><br><span class="audit-table__system">Domestic Wire</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">09:47 AM</td>
+            <td class="audit-table__actor">Nathan Jewell</td>
+            <td class="audit-table__action">Approved bulk limit increase ($500K → $2M)</td>
+            <td><span class="audit-table__target">Steve Sutanto</span><br><span class="audit-table__system">Domestic Wire</span></td>
+            <td><span class="audit-table__risk audit-table__risk--medium"><span class="audit-table__risk-dot"></span>Medium</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">09:31 AM</td>
+            <td class="audit-table__actor">System (Auto)</td>
+            <td class="audit-table__action">IDV passed — signer verified</td>
+            <td><span class="audit-table__target">Emerson Clarke</span><br><span class="audit-table__system">Plaid IDV</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">09:14 AM</td>
+            <td class="audit-table__actor">Peyton Green</td>
+            <td class="audit-table__action">Submitted ACH access request</td>
+            <td><span class="audit-table__target">Sarah Mitchell</span><br><span class="audit-table__system">ACH</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">08:56 AM</td>
+            <td class="audit-table__actor">System (Auto)</td>
+            <td class="audit-table__action">Revoked RTP access — account closure</td>
+            <td><span class="audit-table__target">Former Employee</span><br><span class="audit-table__system">RTP</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">08:22 AM</td>
+            <td class="audit-table__actor">Anna Lam</td>
+            <td class="audit-table__action">Modified cash management limits ($100K → $250K)</td>
+            <td><span class="audit-table__target">Peyton Green</span><br><span class="audit-table__system">Cash Mgmt</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">07:45 AM</td>
+            <td class="audit-table__actor">System (Auto)</td>
+            <td class="audit-table__action">Provisioned lockbox access</td>
+            <td><span class="audit-table__target">Scott Park</span><br><span class="audit-table__system">Lockbox</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+          <tr>
+            <td class="audit-table__time">06:12 AM</td>
+            <td class="audit-table__actor">System (Scheduled)</td>
+            <td class="audit-table__action">Quarterly access review — 12 entitlements reconfirmed</td>
+            <td><span class="audit-table__target">Ford Motor Co.</span><br><span class="audit-table__system">All Systems</span></td>
+            <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
   </main>
   </div>
 </div>
-
 <script src="shared.js"></script>
 <script>
-let currentFilter = 'all';
-let searchQuery = '';
-
-function getUserRole(userId) {
-  const user = USERS.find(u => u.id === userId);
-  return user ? user.role : '';
-}
-
-function getSystemShortNames(systems) {
-  const map = {
-    'sys-domestic-wire': 'Wire',
-    'sys-international-wire': 'Intl Wire',
-    'sys-ach': 'ACH',
-    'sys-lockbox': 'Lockbox',
-    'sys-rtp': 'RTP',
-    'sys-cash-mgmt': 'Cash Mgmt',
-  };
-  return (systems || []).map(s => map[s] || s);
-}
-
-function getAccentColor(status) {
-  const map = {
-    submitted: 'var(--color-grey-300)',
-    idv_in_progress: 'var(--color-brand)',
-    orchestrating: 'var(--color-brand)',
-    agents_working: 'var(--color-brand)',
-    awaiting_approval: 'var(--color-warning)',
-    provisioned: 'var(--color-success)',
-    rejected: 'var(--color-danger)',
-  };
-  return map[status] || 'var(--color-grey-300)';
-}
-
-function matchesFilter(req) {
-  if (currentFilter === 'all') return true;
-  return getStatusClass(req.status) === currentFilter;
-}
-
-function matchesSearch(req) {
-  if (!searchQuery) return true;
-  const q = searchQuery.toLowerCase();
-  return (
-    req.target_name.toLowerCase().includes(q) ||
-    req.request_text.toLowerCase().includes(q) ||
-    req.company_name.toLowerCase().includes(q) ||
-    req.requestor_name.toLowerCase().includes(q)
-  );
-}
-
-function renderCards() {
-  advanceTimers();
-
-  const requests = JSON.parse(localStorage.getItem('aie_requests') || '[]');
-  const filtered = requests.filter(r => matchesFilter(r) && matchesSearch(r));
-  const sorted = [...filtered].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-  const grid = document.getElementById('activity-grid');
-  document.getElementById('results-count').textContent = `${sorted.length} request${sorted.length !== 1 ? 's' : ''}`;
-
-  if (sorted.length === 0) {
-    grid.innerHTML = `
-      <div class="empty-state">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <p>${requests.length === 0 ? 'No requests yet. Submit one to get started.' : 'No results match your filters.'}</p>
-        ${requests.length === 0 ? '<a href="submit.html" data-nav-id="submit" class="btn btn-primary">Submit a Request</a>' : ''}
-      </div>
-    `;
-    return;
-      <a href="my-status.html" data-nav-id="my-status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span class="nav-label">My Status</span>
-      </a>
-      <a href="team-status.html" data-nav-id="team-status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-label">Team Status</span>
-      </a>
-  }
-
-  grid.innerHTML = sorted.map((req, idx) => {
-    const pct = getProgressPercent(req.status);
-    const progressColor = getAccentColor(req.status);
-    const systemTags = getSystemShortNames(req.identified_systems);
-    const dateStr = new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    const timeStr = timeAgo(req.created_at);
-    const isAwaiting = req.status === 'awaiting_approval';
-
-    return `
-      <article class="activity-card animate-in" style="--card-accent: ${progressColor}; animation-delay: ${idx * 0.04}s;">
-        <div class="activity-card__top">
-          <div class="activity-card__user">
-            <span class="activity-card__name">${req.target_name}</span>
-            <span class="activity-card__meta">${getUserRole(req.target_user_id)} · ${req.company_name}</span>
-          </div>
-          <span class="badge badge-${getStatusClass(req.status)}">${formatStatus(req.status)}</span>
-        </div>
-
-        <div class="activity-card__request">${req.request_text}</div>
-
-        <div class="activity-card__progress">
-          <div class="progress-mini">
-            <div class="progress-mini__fill" style="width: ${pct}%; background: ${progressColor};"></div>
-          </div>
-          <span class="progress-mini__pct">${pct}%</span>
-        </div>
-
-        <div class="activity-card__details">
-          <div class="detail-item">
-            <span class="detail-item__label">Requested by</span>
-            <span class="detail-item__value">${req.requestor_name}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-item__label">Date</span>
-            <span class="detail-item__value">${dateStr}</span>
-          </div>
-          ${systemTags.length > 0 ? `
-          <div class="detail-item">
-            <span class="detail-item__label">Systems</span>
-            <div class="activity-card__systems">
-              ${systemTags.map(s => `<span class="sys-tag">${s}</span>`).join('')}
-            </div>
-          </div>
-          ` : ''}
-        </div>
-
-        <div class="activity-card__footer">
-          <span class="card-time">${timeStr}</span>
-          ${isAwaiting ? `
-            <a href="approve.html?id=${req.id}" class="card-action">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Review
-            </a>
-          ` : `
-            <a href="dashboard.html" data-nav-id="dashboard" class="card-action">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-              View
-            </a>
-          `}
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-// Filter chips
 document.querySelectorAll('.filter-chip').forEach(chip => {
   chip.addEventListener('click', () => {
     document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
-    currentFilter = chip.dataset.filter;
-    renderCards();
   });
 });
-
-// Search
-document.getElementById('search-input').addEventListener('input', (e) => {
-  searchQuery = e.target.value.trim();
-  renderCards();
-});
-
-renderCards();
-setInterval(renderCards, 3000);
 </script>
+<script src="persona-guide.js"></script>
 </body>
 </html>

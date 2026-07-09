@@ -40,6 +40,36 @@
     50% { opacity: 0.4; }
   }
 
+  /* ─── AI Summary ─── */
+  .ai-summary {
+    background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 14px;
+    padding: var(--sp-20) var(--sp-24);
+    display: flex;
+    gap: var(--sp-16);
+    align-items: flex-start;
+  }
+  .ai-summary__icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+  }
+  .ai-summary__icon svg { width: 18px; height: 18px; }
+  .ai-summary__content { flex: 1; }
+  .ai-summary__label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: #0369a1; margin-bottom: 4px;
+  }
+  .ai-summary__text {
+    font-size: 14px; line-height: 1.6; color: var(--text-primary);
+  }
+  .ai-summary__meta {
+    font-size: 11px; color: var(--text-tertiary); margin-top: 6px;
+  }
+
   /* ─── KPI Strip ─── */
   .health-kpis {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-16);
@@ -57,6 +87,102 @@
   .health-kpi__trend--up { color: var(--color-success); }
   .health-kpi__trend--down { color: #dc2626; }
   .health-kpi__trend--neutral { color: var(--text-tertiary); }
+
+  /* ─── AI Anomaly Detection ─── */
+  .anomaly-panel {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+  }
+  .anomaly-panel__header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--sp-20);
+  }
+  .anomaly-panel__title {
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .anomaly-panel__title .ai-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: white; padding: 3px 8px; border-radius: 4px;
+  }
+  .anomaly-rows { display: flex; flex-direction: column; gap: 0; }
+  .anomaly-row {
+    display: flex; align-items: flex-start; gap: var(--sp-16);
+    padding: var(--sp-16) 0;
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .anomaly-row:first-child { border-top: none; padding-top: 0; }
+  .anomaly-row__severity {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0;
+  }
+  .anomaly-row__severity--high { background: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+  .anomaly-row__severity--medium { background: #eab308; box-shadow: 0 0 0 3px rgba(234,179,8,0.12); }
+  .anomaly-row__severity--low { background: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,0.12); }
+  .anomaly-row__content { flex: 1; }
+  .anomaly-row__title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .anomaly-row__desc { font-size: 12px; color: var(--text-tertiary); line-height: 1.5; }
+  .anomaly-row__confidence {
+    font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    padding: 3px 10px; border-radius: var(--radius-full);
+    background: var(--color-grey-100);
+    white-space: nowrap;
+    align-self: center;
+  }
+  .anomaly-row__action {
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 11px; font-weight: 600;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+    align-self: center;
+    transition: background 0.15s;
+  }
+  .anomaly-row__action:hover { background: var(--color-grey-50); }
+
+  /* ─── Predictive Alerts ─── */
+  .predict-panel {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+  }
+  .predict-panel__header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--sp-20);
+  }
+  .predict-panel__title {
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .predict-row {
+    display: flex; align-items: center; gap: var(--sp-16);
+    padding: var(--sp-14) var(--sp-16);
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    margin-bottom: var(--sp-12);
+  }
+  .predict-row:last-child { margin-bottom: 0; }
+  .predict-row__icon {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: #fef3c7; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #92400e;
+  }
+  .predict-row__icon svg { width: 16px; height: 16px; }
+  .predict-row__content { flex: 1; }
+  .predict-row__title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .predict-row__meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+  .predict-row__eta {
+    font-size: 12px; font-weight: 700; color: #92400e;
+    padding: 4px 10px; background: #fde68a; border-radius: 6px;
+  }
 
   /* ─── Connected Systems ─── */
   .systems-panel {
@@ -208,7 +334,7 @@
         <span class="user-profile__avatar">JS</span>
         <div class="user-profile__info">
           <span class="user-profile__name">Jordan Smith</span>
-          <span class="user-profile__role">Admin</span>
+          <span class="user-profile__role">Developer</span>
         </div>
       </a>
     </div>
@@ -221,6 +347,20 @@
     </div>
   </header>
   <main id="main-content" class="health-main">
+
+    <!-- AI Status Summary -->
+    <div class="ai-summary">
+      <div class="ai-summary__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 1.1-.9 2-2 2h-4a2 2 0 0 1-2-2 4 4 0 0 1 4-4z"/><path d="M8 8v2c0 2.2 1.8 4 4 4s4-1.8 4-4V8"/><path d="M6 14c-1.1.9-2 2.3-2 4v4h16v-4c0-1.7-.9-3.1-2-4"/></svg>
+      </div>
+      <div class="ai-summary__content">
+        <div class="ai-summary__label">AI Status Summary</div>
+        <div class="ai-summary__text">
+          Quiet morning. All systems nominal except <strong>RTP Gateway</strong> which is experiencing intermittent timeouts (2 in the last 4 hours). Pattern matches a known upstream provider maintenance window — no user-facing impact detected yet. Recommend monitoring; auto-escalation will trigger if latency exceeds 2,000ms for 10 consecutive minutes.
+        </div>
+        <div class="ai-summary__meta">Generated just now &middot; Based on last 24h of telemetry &middot; Confidence: High</div>
+      </div>
+    </div>
 
     <!-- Header -->
     <div class="health-header">
@@ -249,11 +389,80 @@
         <span class="health-kpi__trend health-kpi__trend--up">+18% vs last week</span>
       </div>
       <div class="health-kpi">
-        <span class="health-kpi__label">Open Errors</span>
-        <span class="health-kpi__value">3</span>
-        <span class="health-kpi__trend health-kpi__trend--down">+1 since 6:00 AM</span>
+        <span class="health-kpi__label">AI Interventions</span>
+        <span class="health-kpi__value">12</span>
+        <span class="health-kpi__trend health-kpi__trend--up">Auto-resolved this week</span>
       </div>
     </div>
+
+    <!-- AI Anomaly Detection -->
+    <section class="anomaly-panel">
+      <div class="anomaly-panel__header">
+        <h3 class="anomaly-panel__title">
+          Anomaly Detection
+          <span class="ai-badge">AI</span>
+        </h3>
+      </div>
+      <div class="anomaly-rows">
+        <div class="anomaly-row">
+          <span class="anomaly-row__severity anomaly-row__severity--medium"></span>
+          <div class="anomaly-row__content">
+            <div class="anomaly-row__title">RTP latency 3.2x above baseline for 47 minutes</div>
+            <div class="anomaly-row__desc">Pattern correlates with upstream provider maintenance (historically resolves within 2h). No failed transactions yet — retry logic absorbing the delays.</div>
+          </div>
+          <span class="anomaly-row__confidence">87% confidence</span>
+          <button class="anomaly-row__action">Watch</button>
+        </div>
+        <div class="anomaly-row">
+          <span class="anomaly-row__severity anomaly-row__severity--low"></span>
+          <div class="anomaly-row__content">
+            <div class="anomaly-row__title">Unusual spike in ACH requests from Ford Motor Company</div>
+            <div class="anomaly-row__desc">Volume 2.4x typical for this time window. Likely end-of-quarter batch processing — matches pattern from Q1 and Q2.</div>
+          </div>
+          <span class="anomaly-row__confidence">92% confidence</span>
+          <button class="anomaly-row__action">Dismiss</button>
+        </div>
+        <div class="anomaly-row">
+          <span class="anomaly-row__severity anomaly-row__severity--low"></span>
+          <div class="anomaly-row__content">
+            <div class="anomaly-row__title">Plaid IDV callback latency drift (+0.8s over 7 days)</div>
+            <div class="anomaly-row__desc">Gradual increase suggests upstream queue pressure. Current avg 3.1s is within SLA but trending toward 5s threshold.</div>
+          </div>
+          <span class="anomaly-row__confidence">74% confidence</span>
+          <button class="anomaly-row__action">Investigate</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Predictive Alerts -->
+    <section class="predict-panel">
+      <div class="predict-panel__header">
+        <h3 class="predict-panel__title">
+          Predictive Alerts
+          <span class="ai-badge">AI</span>
+        </h3>
+      </div>
+      <div class="predict-row">
+        <div class="predict-row__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="predict-row__content">
+          <div class="predict-row__title">ACH system likely to breach SLA if current volume continues</div>
+          <div class="predict-row__meta">Based on throughput growth rate + historical capacity ceiling &middot; 78% likelihood</div>
+        </div>
+        <span class="predict-row__eta">~2.5h</span>
+      </div>
+      <div class="predict-row">
+        <div class="predict-row__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="predict-row__content">
+          <div class="predict-row__title">Document Vault API key expires in 3 days</div>
+          <div class="predict-row__meta">Auto-rotation scheduled &middot; No action required unless rotation fails</div>
+        </div>
+        <span class="predict-row__eta">3 days</span>
+      </div>
+    </section>
 
     <!-- Connected Systems -->
     <section class="systems-panel">
