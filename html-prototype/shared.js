@@ -20,10 +20,8 @@ function getRole() {
 }
 function setRole(role) {
   localStorage.setItem('aie_role', role);
-  applyRole();
-  const url = new URL(window.location);
-  url.searchParams.set('role', role);
-  window.history.replaceState({}, '', url);
+  // Always navigate to homepage for the new role
+  window.location.href = 'home.html?role=' + role;
 }
 function applyRole() {
   const role = getRole();
