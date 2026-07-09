@@ -1057,6 +1057,14 @@ function renderRoleBody() {
         { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>', label: 'Track & access instantly', desc: 'Watch your request progress in real time. Once approved, systems activate immediately.', cta: 'View My Status', href: 'dashboard.html' }
       ]
     },
+    manager: {
+      title: 'Submit in 3 Steps',
+      steps: [
+        { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>', label: 'Describe what your report needs', desc: 'Type a plain-English request — AI extracts the person, systems, and limits automatically.', cta: 'Open Submit', href: 'submit.html' },
+        { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>', label: 'Review AI-extracted entities', desc: 'Confirm the target user, banking systems, and limits the engine detected. Edit if needed.', cta: null },
+        { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>', label: 'Submit for instant provisioning', desc: 'One click routes through identity verification, compliance, and Bank Ops approval.', cta: 'Track Requests', href: 'dashboard.html' }
+      ]
+    },
     bankops: {
       title: 'Your Approval Workflow',
       steps: [
@@ -1075,9 +1083,8 @@ function renderRoleBody() {
     }
   };
 
-  const data = STEPS[role];
-  if (!data) { bodyEl.innerHTML = ''; }
-  else { bodyEl.innerHTML = `
+  const data = STEPS[role] || STEPS.admin;
+  bodyEl.innerHTML = `
     <div class="how-section">
       <span class="how-section__title">${data.title}</span>
       <div class="how-container">
@@ -1095,7 +1102,7 @@ function renderRoleBody() {
         </div>
       </div>
     </div>
-  `; }
+  `;
 
   // Alert card for manager only
   if (role === 'manager') {
