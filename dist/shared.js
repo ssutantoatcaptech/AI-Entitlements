@@ -6,7 +6,7 @@ const ROLE_NAV = {
   employee: ['home', 'my-status'],
   manager:  ['home', 'submit', 'team-status'],
   bankops:  ['home', 'dashboard', 'audit-log'],
-  admin:    ['home', 'system-health', 'audit-log', 'workflows', 'settings']
+  admin:    ['home', 'workflows', 'system-health', 'audit-log', 'settings']
 };
 const ROLE_LABELS = {
   employee: 'Employee',
