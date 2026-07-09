@@ -28,6 +28,14 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+  .page-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-brand);
+    margin-bottom: 4px;
+  }
 
   /* Tabs */
   .tab-bar {
@@ -381,7 +389,10 @@
   <div class="app-content">
   <main id="main-content" class="requests-main" aria-live="polite">
     <div class="requests-header">
-      <h1>Requests</h1>
+      <div>
+        <p class="page-eyebrow">Dashboard</p>
+        <h1>Requests</h1>
+      </div>
       <div style="display:flex; align-items:center; gap:var(--sp-8);">
         <button class="btn btn-ghost" onclick="resetRequests()" title="Reset demo data">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>

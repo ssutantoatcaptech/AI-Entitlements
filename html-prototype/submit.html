@@ -29,6 +29,14 @@
     color: var(--text-primary);
     letter-spacing: -0.02em;
   }
+  .page-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-brand);
+    margin-bottom: 4px;
+  }
 
   /* Tabs — matches dashboard .tab-bar / .tab-btn */
   .submit-tabs {
@@ -492,7 +500,10 @@
 
     <!-- Page header -->
     <div class="submit-header animate-in">
-      <h1>New Request</h1>
+      <div>
+        <p class="page-eyebrow">Submit</p>
+        <h1>New Request</h1>
+      </div>
     </div>
 
     <!-- Tabs -->
