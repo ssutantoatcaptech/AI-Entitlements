@@ -62,19 +62,36 @@
   .team-member__status--waiting { background: #fef8e7; color: #92600a; }
   .team-member__status--complete { background: var(--color-success-bg); color: var(--color-success); }
 
-  /* ─── Review Card ─── */
-  .review-section { margin-top: var(--sp-8); }
-  .review-section__header {
-    display: flex; align-items: center; gap: var(--sp-12); margin-bottom: var(--sp-16);
+  /* ─── Approval Banner (compact, expandable) ─── */
+  .approval-banner {
+    display: flex; align-items: center; gap: var(--sp-12);
+    padding: var(--sp-16) var(--sp-20);
+    background: #fef8e7; border: 1px solid rgba(146, 96, 10, 0.12);
+    border-radius: var(--radius-sm);
+    cursor: pointer; transition: background 0.2s, box-shadow 0.2s;
   }
-  .review-section__icon {
-    width: 36px; height: 36px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    background: #fef8e7; color: #92600a;
+  .approval-banner:hover { background: #fdf3d4; box-shadow: 0 2px 8px rgba(146,96,10,0.06); }
+  .approval-banner__icon { width: 18px; height: 18px; color: #92600a; flex-shrink: 0; }
+  .approval-banner__text { flex: 1; font-size: var(--text-small); color: var(--text-primary); line-height: 1.5; }
+  .approval-banner__text strong { font-weight: 600; }
+  .approval-banner__toggle {
+    font-size: 12px; font-weight: 600; color: #92600a;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    transition: color 0.2s;
   }
-  .review-section__icon svg { width: 18px; height: 18px; }
-  .review-section__title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
-  .review-section__subtitle { font-size: var(--text-xs); color: var(--text-tertiary); }
+  .approval-banner__toggle svg { width: 14px; height: 14px; transition: transform 0.3s; }
+  .approval-banner.is-expanded .approval-banner__toggle svg { transform: rotate(180deg); }
+
+  /* ─── Review Card (expandable detail) ─── */
+  .review-section { margin-top: 0; }
+  .review-detail {
+    max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s, margin 0.3s;
+    margin-top: 0;
+  }
+  .review-detail.is-open {
+    max-height: 600px; opacity: 1; margin-top: var(--sp-16);
+  }
 
   .review-card {
     background: var(--color-white);
@@ -238,6 +255,58 @@
       <span class="ai-insight__text"><strong>AI Insight:</strong> Jenna Dorsey's RTP access request needs your review. Nathan's identity check is 80% complete — estimated 1 minute remaining.</span>
     </div>
 
+    <!-- Needs Your Approval — compact banner -->
+    <div class="approval-banner" onclick="toggleApprovalDetail()" id="approval-banner">
+      <svg class="approval-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="approval-banner__text"><strong>Needs Your Approval</strong> — 1 request ready for review</span>
+      <span class="approval-banner__toggle">Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+    </div>
+
+    <!-- Expandable review detail -->
+    <div class="review-detail" id="review-detail">
+      <article class="review-card">
+        <div class="review-card__top">
+          <div class="review-card__who">
+            <span class="review-card__name">Jenna Dorsey</span>
+            <span class="review-card__meta">Ford Motor Company · Treasury Manager</span>
+          </div>
+          <span class="badge badge-awaiting">Awaiting Approval</span>
+        </div>
+        <p class="review-card__request">Upgrade Jenna to Real-Time Payments (RTP) access — she handles vendor payments and needs send/receive capability.</p>
+        <div class="review-card__checks">
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Identity verified via Plaid (score: 98%)
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Authorized signer confirmed (existing user)
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Policy gate: RTP limits within corporate threshold
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            No document gate triggered
+          </div>
+        </div>
+        <div class="review-card__footer">
+          <span class="review-card__time">Submitted 45 minutes ago</span>
+          <div class="review-card__actions">
+            <button class="review-card__btn review-card__btn--reject" onclick="event.stopPropagation(); rejectReview(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Reject
+            </button>
+            <button class="review-card__btn review-card__btn--approve" onclick="event.stopPropagation(); approveReview(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Approve & Provision
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
     <!-- Team Members Panel -->
     <section class="team-panel">
       <div class="team-panel__header">
@@ -272,60 +341,6 @@
       </div>
     </section>
 
-    <!-- Pending Review Card -->
-    <section class="review-section">
-      <div class="review-section__header">
-        <div class="review-section__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </div>
-        <div>
-          <span class="review-section__title">Needs Your Approval</span>
-          <span class="review-section__subtitle">1 request ready for review</span>
-        </div>
-      </div>
-
-      <article class="review-card">
-        <div class="review-card__top">
-          <div class="review-card__who">
-            <span class="review-card__name">Jenna Dorsey</span>
-            <span class="review-card__meta">Ford Motor Company · Treasury Manager</span>
-          </div>
-          <span class="badge badge-awaiting">Awaiting Approval</span>
-        </div>
-        <p class="review-card__request">Upgrade Jenna to Real-Time Payments (RTP) access — she handles vendor payments and needs send/receive capability.</p>
-        <div class="review-card__checks">
-          <div class="review-card__check">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            Identity verified via Plaid (score: 98%)
-          </div>
-          <div class="review-card__check">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            Authorized signer confirmed (existing user)
-          </div>
-          <div class="review-card__check">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            Policy gate: RTP limits within corporate threshold
-          </div>
-          <div class="review-card__check">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            No document gate triggered
-          </div>
-        </div>
-        <div class="review-card__footer">
-          <span class="review-card__time">Submitted 45 minutes ago</span>
-          <div class="review-card__actions">
-            <button class="review-card__btn review-card__btn--reject" onclick="rejectReview(this)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Reject
-            </button>
-            <button class="review-card__btn review-card__btn--approve" onclick="approveReview(this)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Approve & Provision
-            </button>
-          </div>
-        </div>
-      </article>
-    </section>
 
   </main>
   </div>
@@ -334,10 +349,15 @@
 <script src="shared.js"></script>
 <script src="persona-guide.js"></script>
 <script>
+function toggleApprovalDetail() {
+  const banner = document.getElementById('approval-banner');
+  const detail = document.getElementById('review-detail');
+  banner.classList.toggle('is-expanded');
+  detail.classList.toggle('is-open');
+}
+
 function approveReview(btn) {
   const card = btn.closest('.review-card');
-  card.style.borderColor = 'var(--color-success)';
-  card.querySelector('::before');
   card.style.cssText = 'border-color: var(--color-success); opacity: 0.7;';
   const badge = card.querySelector('.badge');
   badge.className = 'badge badge-complete';
@@ -345,7 +365,6 @@ function approveReview(btn) {
   const actions = card.querySelector('.review-card__actions');
   actions.innerHTML = '<span style="font-size:12px;font-weight:600;color:var(--color-success);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> Approved</span>';
 
-  // Update team member status
   const members = document.querySelectorAll('.team-member');
   members.forEach(m => {
     if (m.querySelector('.team-member__name').textContent === 'Jenna Dorsey') {
@@ -356,8 +375,9 @@ function approveReview(btn) {
     }
   });
 
-  // Update section subtitle
-  document.querySelector('.review-section__subtitle').textContent = 'All caught up!';
+  // Update banner text
+  const bannerText = document.querySelector('.approval-banner__text');
+  bannerText.innerHTML = '<strong>All caught up</strong> — No pending approvals';
 }
 
 function rejectReview(btn) {
@@ -368,7 +388,9 @@ function rejectReview(btn) {
   badge.textContent = 'Rejected';
   const actions = card.querySelector('.review-card__actions');
   actions.innerHTML = '<span style="font-size:12px;font-weight:500;color:var(--text-tertiary);">Request declined</span>';
-  document.querySelector('.review-section__subtitle').textContent = 'All caught up!';
+
+  const bannerText = document.querySelector('.approval-banner__text');
+  bannerText.innerHTML = '<strong>All caught up</strong> — No pending approvals';
 }
 </script>
 </body>
