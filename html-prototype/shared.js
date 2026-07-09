@@ -78,6 +78,10 @@ function toggleSidebar() {
     if (sidebar) sidebar.classList.add('collapsed');
     if (content) content.classList.add('sidebar-collapsed');
   }
+  const urlRole = new URLSearchParams(window.location.search).get('role');
+  if (urlRole && ROLE_NAV[urlRole]) {
+    localStorage.setItem('aie_role', urlRole);
+  }
   setTimeout(updateToggleIcon, 0);
   setTimeout(applyRole, 0);
 })();
