@@ -3,10 +3,10 @@
 // ─── Role System ───
 // Roles: 'employee' | 'manager' | 'bankops' | 'admin'
 const ROLE_NAV = {
-  employee: ['home', 'my-status'],
-  manager:  ['home', 'submit', 'team-status'],
-  bankops:  ['home', 'dashboard', 'audit-log'],
-  admin:    ['home', 'workflows', 'system-health', 'audit-log', 'settings']
+  employee: ['home', 'my-status', 'resources'],
+  manager:  ['home', 'submit', 'team-status', 'resources'],
+  bankops:  ['home', 'dashboard', 'audit-log', 'resources'],
+  admin:    ['home', 'workflows', 'system-health', 'audit-log', 'settings', 'resources']
 };
 const ROLE_LABELS = {
   employee: 'Employee',
