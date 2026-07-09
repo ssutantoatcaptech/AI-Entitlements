@@ -149,12 +149,12 @@
     position: relative;
     padding: 8px 0;
   }
-  /* Vertical connecting line */
+  /* Vertical connecting line — runs between icon centers (not over them) */
   .workflow-viz::before {
     content: '';
     position: absolute;
-    top: 32px;
-    bottom: 32px;
+    top: 54px;
+    bottom: 54px;
     left: 19px;
     width: 2px;
     background: rgba(255, 255, 255, 0.12);
@@ -164,8 +164,8 @@
   .workflow-viz::after {
     content: '';
     position: absolute;
-    top: 32px;
-    bottom: 32px;
+    top: 54px;
+    bottom: 54px;
     left: 19px;
     width: 2px;
     background: linear-gradient(to bottom, var(--color-accent), rgba(14, 200, 100, 0.8));
