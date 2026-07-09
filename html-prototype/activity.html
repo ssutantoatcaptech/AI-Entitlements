@@ -70,7 +70,32 @@
   }
   .compliance-panel__header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: var(--sp-20);
+    cursor: pointer;
+    user-select: none;
+  }
+  .compliance-panel__header:hover { opacity: 0.8; }
+  .compliance-panel__toggle {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: var(--color-grey-100);
+    border-radius: 6px; cursor: pointer;
+    transition: transform 0.2s, background 0.15s;
+    color: var(--text-secondary);
+  }
+  .compliance-panel__toggle:hover { background: var(--color-grey-200); }
+  .compliance-panel__toggle svg { width: 14px; height: 14px; }
+  .compliance-panel--collapsed .compliance-panel__toggle { transform: rotate(-90deg); }
+  .compliance-panel__body {
+    margin-top: var(--sp-20);
+    overflow: hidden;
+    max-height: 600px;
+    opacity: 1;
+    transition: max-height 0.3s ease, opacity 0.2s ease, margin-top 0.3s ease;
+  }
+  .compliance-panel--collapsed .compliance-panel__body {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
   }
   .compliance-panel__title {
     font-size: 16px; font-weight: 700; color: var(--text-primary);
@@ -363,13 +388,17 @@
     </div>
 
     <!-- AI Compliance Flags -->
-    <section class="compliance-panel">
-      <div class="compliance-panel__header">
+    <section class="compliance-panel" id="compliance-panel">
+      <div class="compliance-panel__header" onclick="toggleCompliancePanel()">
         <h3 class="compliance-panel__title">
           Compliance Flags
           <span class="ai-badge">AI</span>
         </h3>
+        <button class="compliance-panel__toggle" aria-label="Toggle compliance flags">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
+      <div class="compliance-panel__body">
       <div class="compliance-flag compliance-flag--medium">
         <div class="compliance-flag__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -399,6 +428,7 @@
           <div class="compliance-flag__desc">Emerson Clarke (GlobalTech) was added as authorized signer. IDV passed on first attempt — no concern, but flagged because previous signers from this company required 2+ attempts.</div>
         </div>
         <span class="compliance-flag__risk">Info</span>
+      </div>
       </div>
     </section>
 
@@ -497,6 +527,10 @@
 </div>
 <script src="shared.js"></script>
 <script>
+function toggleCompliancePanel() {
+  document.getElementById('compliance-panel').classList.toggle('compliance-panel--collapsed');
+}
+
 document.querySelectorAll('.filter-chip').forEach(chip => {
   chip.addEventListener('click', () => {
     document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
