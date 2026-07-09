@@ -1104,24 +1104,6 @@ function renderRoleBody() {
     </div>
   `;
 
-  // Alert card for manager only
-  if (role === 'manager') {
-    bodyEl.innerHTML += `
-      <div class="warning-card alert-card--warning" id="alert-cycle-card" style="margin-top:var(--sp-24);">
-        <svg class="warning-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <div class="warning-card__body">
-          <span class="warning-card__title" id="alert-cycle-title">Document Exception — Sarah Jenkins</span>
-          <span class="warning-card__desc" id="alert-cycle-desc">International wire request requires authorized signer e-signature before provisioning.</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="warning-card__action" id="alert-cycle-action">Generate & E-Sign</button>
-          <button class="warning-card__cycle" id="alert-cycle-btn" title="Next alert">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
-      </div>
-    `;
-  }
 
   widgetEl.innerHTML = '';
 }
