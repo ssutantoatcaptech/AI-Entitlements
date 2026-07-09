@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entitle. — AI Entitlements Engine</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .home-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-main > * { position: relative; z-index: 1; }
+
+  /* Shared content column */
+  .home-column {
+    width: 100%;
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* ─── Hero Section — deep blue gradient ─── */
+  .hero-section {
+    padding-top: 24px;
+  }
+  .hero-card {
+    padding: 64px 48px;
+    background: linear-gradient(135deg, #003d7a 0%, #005eb8 40%, #0077cc 100%);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 90% 20%, rgba(255, 255, 255, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 5% 80%, rgba(253, 218, 36, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-20);
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    letter-spacing: 0.02em;
+  }
+  .hero-eyebrow svg { width: 14px; height: 14px; color: var(--color-accent); }
+
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 46px;
+    font-weight: 800;
+    color: var(--text-inverse);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .hero h1 .hero-accent {
+    color: var(--color-accent);
+    -webkit-text-fill-color: var(--color-accent);
+  }
+  .hero p {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.7;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+    margin-top: var(--sp-8);
+  }
+  .hero-cta {
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    background: var(--color-accent);
+    color: #1a2a3a;
+    box-shadow: 0 4px 14px rgba(253, 218, 36, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(253, 218, 36, 0.4);
+    background: #ffe94a;
+  }
+  .hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    padding: 14px 22px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: border-color var(--transition), color var(--transition), background var(--transition);
+  }
+  .hero-secondary:hover { border-color: rgba(255, 255, 255, 0.4); color: var(--text-inverse); background: rgba(255, 255, 255, 0.06); }
+
+  /* ─── Animated Workflow Visualization ─── */
+  .hero-visual {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+  }
+  .workflow-viz {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* Workflow nodes */
+  .wf-node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: var(--text-inverse);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    animation: nodeAppear 0.5s ease forwards;
+  }
+  .wf-node__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wf-node__icon svg { width: 14px; height: 14px; }
+  .wf-node--request { top: 10%; left: 5%; animation-delay: 0.3s; }
+  .wf-node--request .wf-node__icon { background: rgba(253, 218, 36, 0.25); color: var(--color-accent); }
+  .wf-node--verify { top: 38%; left: 25%; animation-delay: 0.8s; }
+  .wf-node--verify .wf-node__icon { background: rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.9); }
+  .wf-node--route { top: 62%; left: 10%; animation-delay: 1.3s; }
+  .wf-node--route .wf-node__icon { background: rgba(14, 200, 100, 0.2); color: #6cf5a0; }
+  .wf-node--approve { top: 85%; left: 30%; animation-delay: 1.8s; }
+  .wf-node--approve .wf-node__icon { background: rgba(14, 200, 100, 0.25); color: #6cf5a0; }
+
+  /* Animated connecting path */
+  .wf-path {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .wf-path path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.15);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+  .wf-path .wf-path-glow {
+    stroke: rgba(253, 218, 36, 0.6);
+    stroke-width: 2;
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    animation: pathDraw 3s ease 0.5s forwards;
+    filter: drop-shadow(0 0 4px rgba(253, 218, 36, 0.4));
+  }
+
+  /* Floating data particles */
+  .wf-particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 8px rgba(253, 218, 36, 0.6);
+    opacity: 0;
+    animation: particleFloat 4s ease-in-out infinite;
+  }
+  .wf-particle:nth-child(1) { top: 25%; left: 60%; animation-delay: 0.5s; }
+  .wf-particle:nth-child(2) { top: 50%; left: 75%; animation-delay: 1.5s; }
+  .wf-particle:nth-child(3) { top: 70%; left: 55%; animation-delay: 2.5s; }
+
+  @keyframes nodeAppear {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pathDraw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes particleFloat {
+    0%, 100% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 0.8; }
+    50% { opacity: 1; transform: translateY(-12px); }
+    80% { opacity: 0.6; }
+  }
+
+  /* ─── Value props ─── */
+  .value-section {
+    padding-top: 64px;
+    padding-bottom: 72px;
+  }
+  .section-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: var(--sp-24);
+  }
+  .value-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .value-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: var(--sp-20);
+    padding: 36px 32px;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .value-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--color-brand));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .value-card:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
+    border-color: transparent;
+    transform: translateY(-4px);
+  }
+  .value-card:hover::after { opacity: 1; }
+
+  .value-card__illustration {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .value-card__illustration svg { width: 24px; height: 24px; }
+  .value-card__illustration--blue { background: rgba(0, 94, 184, 0.08); color: var(--color-brand); }
+  .value-card__illustration--green { background: rgba(14, 122, 11, 0.08); color: var(--color-success); }
+  .value-card__illustration--amber { background: rgba(253, 218, 36, 0.15); color: #92600a; }
+  .value-card__title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+  .value-card__desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ─── How it works — vertical timeline ─── */
+  .how-section {
+    padding-bottom: 80px;
+  }
+  .how-section__title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: var(--sp-20);
+  }
+  .how-container {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 40px 40px;
+  }
+  .how-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    margin-left: 17px;
+  }
+  .how-strip::before {
+    content: '';
+    position: absolute;
+    top: 36px;
+    bottom: 36px;
+    left: 17px;
+    width: 2px;
+    background: var(--color-grey-200);
+  }
+  .how-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 18px 0;
+    position: relative;
+  }
+  .how-step__num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: var(--text-inverse);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .how-step__content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 5px;
+  }
+  .how-step__label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .how-step__desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .home-column { padding: 0 20px; }
+    .hero-card { padding: 40px 24px; border-radius: 16px; grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    .hero p { font-size: 15px; }
+    .hero-actions { flex-direction: column; width: 100%; }
+    .hero-cta, .hero-secondary { width: 100%; text-align: center; justify-content: center; }
+    .hero-visual { min-height: 200px; }
+    .value-strip { grid-template-columns: 1fr; }
+    .how-container { padding: 28px 24px; }
+    .how-strip { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
+        <span class="logo-sub">AI Entitlements Engine</span>
+      </a>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="app-nav">
+      <a href="home.html" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="submit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">Submit</span>
+      </a>
+      <a href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Requests</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-content">
+  <main id="main-content" class="home-main">
+
+    <!-- Hero Section -->
+    <section class="hero-section home-column">
+      <div class="hero-card">
+        <div class="hero animate-in">
+          <span class="hero-eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            AI-Powered Entitlements
+          </span>
+          <h1>Provision access<br><span class="hero-accent">in plain English.</span></h1>
+          <p>Describe what you need — the AI engine identifies banking systems, verifies permissions, and routes everything for one-click approval.</p>
+          <div class="hero-actions">
+            <a href="submit.html" class="btn btn-primary-lg hero-cta">
+              Get Started
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            <a href="dashboard.html" class="hero-secondary">View Requests</a>
+          </div>
+        </div>
+
+        <!-- Animated workflow visualization -->
+        <div class="hero-visual">
+          <div class="workflow-viz">
+            <!-- Connecting path -->
+            <svg class="wf-path" viewBox="0 0 360 280" preserveAspectRatio="none">
+              <path d="M 60 40 C 120 60, 140 100, 150 120 C 160 140, 100 170, 80 190 C 60 210, 130 240, 160 250" />
+              <path class="wf-path-glow" d="M 60 40 C 120 60, 140 100, 150 120 C 160 140, 100 170, 80 190 C 60 210, 130 240, 160 250" />
+            </svg>
+
+            <!-- Workflow nodes -->
+            <div class="wf-node wf-node--request">
+              <div class="wf-node__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+              Request sent
+            </div>
+            <div class="wf-node wf-node--verify">
+              <div class="wf-node__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+              Identity verified
+            </div>
+            <div class="wf-node wf-node--route">
+              <div class="wf-node__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              Systems mapped
+            </div>
+            <div class="wf-node wf-node--approve">
+              <div class="wf-node__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Provisioned
+            </div>
+
+            <!-- Floating particles -->
+            <div class="wf-particle"></div>
+            <div class="wf-particle"></div>
+            <div class="wf-particle"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Value Props -->
+    <section class="value-section home-column animate-in animate-in-delay-1">
+      <p class="section-eyebrow">Why Entitle.</p>
+      <div class="value-strip">
+        <div class="value-card" style="--card-accent: var(--color-brand);">
+          <div class="value-card__illustration value-card__illustration--blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <span class="value-card__title">AI System Detection</span>
+          <span class="value-card__desc">Automatically identifies which banking systems need configuration from your plain-text request. No forms, no guesswork.</span>
+        </div>
+        <div class="value-card" style="--card-accent: var(--color-success);">
+          <div class="value-card__illustration value-card__illustration--green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <span class="value-card__title">Built-in Compliance</span>
+          <span class="value-card__desc">Identity verification and authorized signer checks happen automatically before any changes are staged.</span>
+        </div>
+        <div class="value-card" style="--card-accent: var(--color-accent);">
+          <div class="value-card__illustration value-card__illustration--amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <span class="value-card__title">One-Click Approval</span>
+          <span class="value-card__desc">Review staged changes in a clear summary and approve — entitlements provision across all systems instantly.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how-section home-column animate-in animate-in-delay-2">
+      <p class="how-section__title">How it works</p>
+      <div class="how-container">
+        <div class="how-strip">
+          <div class="how-step">
+            <span class="how-step__num">1</span>
+            <div class="how-step__content">
+              <span class="how-step__label">Describe</span>
+              <span class="how-step__desc">Write what you need in plain language — no forms or ticket systems required</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-step__num">2</span>
+            <div class="how-step__content">
+              <span class="how-step__label">AI Routes</span>
+              <span class="how-step__desc">The engine verifies identity, checks authorization, and maps to the right banking systems</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-step__num">3</span>
+            <div class="how-step__content">
+              <span class="how-step__label">Approved</span>
+              <span class="how-step__desc">Review and approve — entitlements provision across all systems in one click</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>

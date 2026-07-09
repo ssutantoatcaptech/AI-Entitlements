@@ -145,6 +145,133 @@
   }
   .chat-hint svg { width: 14px; height: 14px; }
 
+  /* Chat conversation messages */
+  .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    margin-bottom: var(--sp-16);
+  }
+  .chat-msg {
+    display: flex;
+    gap: 12px;
+    animation: fadeInUp 0.3s ease forwards;
+  }
+  .chat-msg__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .chat-msg__avatar--user {
+    background: var(--color-grey-100);
+    color: var(--text-secondary);
+  }
+  .chat-msg__avatar--ai {
+    background: var(--color-brand);
+    color: var(--text-inverse);
+  }
+  .chat-msg__bubble {
+    flex: 1;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .chat-msg__bubble--user {
+    background: var(--color-grey-50);
+    border: 1px solid var(--color-grey-200);
+    color: var(--text-primary);
+  }
+  .chat-msg__bubble--ai {
+    background: rgba(0, 94, 184, 0.04);
+    border: 1px solid rgba(0, 94, 184, 0.12);
+    color: var(--text-primary);
+  }
+  .chat-msg__bubble h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .chat-msg__bubble ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .chat-msg__bubble li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .chat-msg__bubble li svg {
+    width: 14px;
+    height: 14px;
+    color: var(--color-brand);
+    flex-shrink: 0;
+  }
+  .chat-msg__bubble .doc-note {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 94, 184, 0.08);
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-style: italic;
+  }
+  .chat-msg__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chat-msg__actions button {
+    padding: 8px 16px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chat-action--primary {
+    background: var(--color-brand);
+    color: var(--text-inverse);
+    border: none;
+  }
+  .chat-action--primary:hover { background: var(--color-brand-hover); }
+  .chat-action--secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--color-border);
+  }
+  .chat-action--secondary:hover { border-color: var(--color-brand); color: var(--color-brand); }
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .typing-indicator span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-grey-300);
+    animation: typingBounce 1.4s infinite ease-in-out;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+
   /* Extracted entities */
   .entities {
     display: flex;
@@ -383,6 +510,9 @@
     <!-- AI Tab -->
     <div class="tab-panel active" id="panel-ai">
       <div class="ai-container animate-in animate-in-delay-1">
+        <!-- Chat messages (appears after first submit) -->
+        <div class="chat-messages" id="chat-messages" style="display:none;"></div>
+
         <!-- Chat input -->
         <div class="chat-area" id="chat-area">
           <div class="chat-input-wrapper">
@@ -601,10 +731,125 @@ function useStarter(el) {
   setTimeout(() => extractEntities(prompt), 300);
 }
 
+let conversationState = 'initial'; // initial | awaiting_docs_confirm | ready
+
 function handleSubmit() {
   const text = chatInput.value.trim();
   if (!text) return;
+
+  const lower = text.toLowerCase();
+  const isOnboarding = lower.includes('hired') || lower.includes('new employee') || lower.includes('onboard') || lower.includes('new hire');
+
+  if (conversationState === 'initial' && isOnboarding) {
+    showOnboardingFlow(text);
+    return;
+  }
+
+  if (conversationState === 'awaiting_docs_confirm') {
+    addUserMessage(text);
+    setTimeout(() => {
+      addAIMessage(`<h4>Got it — submitting your request</h4><p>I'll process the onboarding. You can upload documents from the request detail page once it's created.</p>`);
+      setTimeout(() => submitRequest(firstRequestText), 1500);
+    }, 800);
+    return;
+  }
+
   submitRequest(text);
+}
+
+let firstRequestText = '';
+
+function showOnboardingFlow(text) {
+  firstRequestText = text;
+  conversationState = 'awaiting_docs_confirm';
+
+  // Hide starters
+  document.getElementById('starters').parentElement.style.display = 'none';
+
+  // Show messages area
+  const messagesEl = document.getElementById('chat-messages');
+  messagesEl.style.display = 'flex';
+
+  // Add user message
+  addUserMessage(text);
+
+  // Show typing then AI response
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    addAIMessage(`
+      <h4>I'll set up access for the new employee. For onboarding, you'll typically need:</h4>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Signed authorization letter from an authorized signer</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Employee ID verification (government-issued photo ID)</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>System access request form (SAR)</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Compliance acknowledgment (for wire/ACH access)</li>
+      </ul>
+      <p class="doc-note">Documents can be uploaded after the request is created. Would you like to proceed?</p>
+      <div class="chat-msg__actions">
+        <button class="chat-action--primary" onclick="confirmOnboarding()">Yes, submit request</button>
+        <button class="chat-action--secondary" onclick="cancelOnboarding()">Cancel</button>
+      </div>
+    `);
+  }, 1200);
+
+  // Clear input
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+  sendBtn.classList.remove('active');
+  entitiesEl.innerHTML = '';
+}
+
+function addUserMessage(text) {
+  const messagesEl = document.getElementById('chat-messages');
+  messagesEl.innerHTML += `
+    <div class="chat-msg">
+      <div class="chat-msg__avatar chat-msg__avatar--user">Y</div>
+      <div class="chat-msg__bubble chat-msg__bubble--user">${text}</div>
+    </div>
+  `;
+}
+
+function addAIMessage(html) {
+  const messagesEl = document.getElementById('chat-messages');
+  messagesEl.innerHTML += `
+    <div class="chat-msg">
+      <div class="chat-msg__avatar chat-msg__avatar--ai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="chat-msg__bubble chat-msg__bubble--ai">${html}</div>
+    </div>
+  `;
+}
+
+function showTyping() {
+  const messagesEl = document.getElementById('chat-messages');
+  messagesEl.innerHTML += `
+    <div class="chat-msg" id="typing-msg">
+      <div class="chat-msg__avatar chat-msg__avatar--ai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="chat-msg__bubble chat-msg__bubble--ai">
+        <div class="typing-indicator"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  `;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+
+function confirmOnboarding() {
+  submitRequest(firstRequestText);
+}
+
+function cancelOnboarding() {
+  conversationState = 'initial';
+  document.getElementById('chat-messages').style.display = 'none';
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('starters').parentElement.style.display = '';
 }
 
 // ─── Form Tab Logic ───
