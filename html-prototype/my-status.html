@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entitle. — My Status</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .status-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-32) 48px var(--sp-48);
+    gap: var(--sp-24);
+    width: 100%;
+  }
+
+  /* ─── Pipeline Tracker (always top) ─── */
+  .status-tracker {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-32) var(--sp-40);
+  }
+  .tracker-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--sp-24);
+  }
+  .tracker-header__title {
+    font-size: 17px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em;
+  }
+  .tracker-header__badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: var(--radius-full);
+    font-size: 12px; font-weight: 600;
+    background: #e8f4fd; color: #0369a1;
+  }
+  .tracker-header__badge svg { width: 14px; height: 14px; }
+
+  .tracker-steps {
+    display: flex; align-items: flex-start; gap: 0; position: relative;
+    padding: 0 var(--sp-16);
+  }
+  .tracker-step {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 10px; position: relative; text-align: center;
+  }
+  .tracker-step__dot {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--color-grey-200); background: var(--color-white);
+    color: var(--text-tertiary); transition: all 0.3s; position: relative; z-index: 2;
+  }
+  .tracker-step__dot svg { width: 20px; height: 20px; }
+  .tracker-step--done .tracker-step__dot {
+    border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success);
+  }
+  .tracker-step--active .tracker-step__dot {
+    border-color: var(--color-brand); background: var(--color-brand-light); color: var(--color-brand);
+    box-shadow: 0 0 0 4px rgba(0, 94, 184, 0.1);
+  }
+  .tracker-step--active .tracker-step__dot svg { animation: spin 1.5s linear infinite; }
+  .tracker-step__label { font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+  .tracker-step--done .tracker-step__label { color: var(--color-success); }
+  .tracker-step--active .tracker-step__label { color: var(--color-brand); }
+  .tracker-step__time { font-size: 11px; color: var(--text-tertiary); }
+
+  .tracker-connector {
+    position: absolute; top: 22px; left: calc(50% + 22px);
+    width: calc(100% - 44px); height: 2px;
+    background: var(--color-grey-200); z-index: 1;
+  }
+  .tracker-step--done .tracker-connector { background: var(--color-success); }
+  .tracker-step:last-child .tracker-connector { display: none; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── Split Layout ─── */
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--sp-24);
+    min-height: 520px;
+  }
+
+  /* ─── Left Panel (tabs) ─── */
+  .left-panel {
+    display: flex; flex-direction: column;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .panel-tabs {
+    display: flex; border-bottom: 1px solid var(--color-border);
+    padding: 0 var(--sp-32);
+  }
+  .panel-tab {
+    padding: var(--sp-16) var(--sp-24);
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    color: var(--text-tertiary); background: none; border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer; transition: color 0.2s, border-color 0.2s;
+    position: relative; bottom: -1px;
+  }
+  .panel-tab:hover { color: var(--text-primary); }
+  .panel-tab.active {
+    color: var(--color-brand); border-bottom-color: var(--color-brand); font-weight: 600;
+  }
+  .panel-tab__dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #edc841; margin-left: 8px; vertical-align: middle;
+  }
+
+  .panel-content {
+    flex: 1; overflow-y: auto; padding: var(--sp-32);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ─── Verification Tab ─── */
+  .access-rows { display: flex; flex-direction: column; gap: 0; }
+  .access-row {
+    display: flex; align-items: center; gap: var(--sp-16);
+    padding: var(--sp-16) 0;
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .access-row:first-child { border-top: none; padding-top: 0; }
+  .access-row__icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--color-grey-50); border: 1px solid var(--color-grey-200);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .access-row__icon svg { width: 18px; height: 18px; color: var(--text-secondary); }
+  .access-row__info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .access-row__name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .access-row__desc { font-size: 12px; color: var(--text-tertiary); line-height: 1.5; }
+  .access-row__status {
+    padding: 5px 12px; border-radius: var(--radius-full);
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .access-row__status--progress { background: #e8f4fd; color: #0369a1; }
+  .access-row__status--queued { background: #fef8e7; color: #92600a; }
+  .access-row__status--active { background: var(--color-success-bg); color: var(--color-success); }
+
+  /* ─── Documents Tab ─── */
+  .doc-items { display: flex; flex-direction: column; gap: var(--sp-16); }
+  .doc-item {
+    display: flex; align-items: center; gap: var(--sp-16);
+    padding: var(--sp-16) var(--sp-20); border-radius: var(--radius-sm);
+    border: 1px solid var(--color-grey-200); background: var(--color-grey-50);
+    transition: border-color 0.2s;
+  }
+  .doc-item:hover { border-color: var(--color-brand); }
+  .doc-item__icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .doc-item__icon--pending { background: #fef8e7; color: #92600a; }
+  .doc-item__icon--done { background: var(--color-success-bg); color: var(--color-success); }
+  .doc-item__icon svg { width: 16px; height: 16px; }
+  .doc-item__info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .doc-item__name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .doc-item__desc { font-size: 12px; color: var(--text-tertiary); line-height: 1.5; }
+  .doc-item__action {
+    padding: 7px 16px; border-radius: var(--radius-xs); border: none;
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .doc-item__action--primary { background: var(--color-brand); color: var(--text-inverse); }
+  .doc-item__action--primary:hover { background: var(--color-brand-hover); }
+  .doc-item__action--done { background: var(--color-success-bg); color: var(--color-success); cursor: default; }
+
+  /* ─── Right Panel (Chat) ─── */
+  .right-panel {
+    display: flex; flex-direction: column;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .chat-header {
+    display: flex; align-items: center; gap: var(--sp-12);
+    padding: var(--sp-20) var(--sp-24);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-grey-50);
+  }
+  .chat-header__dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--color-success); box-shadow: 0 0 6px rgba(14, 122, 11, 0.4);
+  }
+  .chat-header__title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .chat-header__sub { font-size: 12px; color: var(--text-tertiary); margin-left: auto; }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto;
+    padding: var(--sp-24);
+    display: flex; flex-direction: column; gap: var(--sp-16);
+  }
+  .chat-msg {
+    display: flex; gap: var(--sp-12); max-width: 88%;
+    animation: fadeInUp 0.3s ease;
+  }
+  .chat-msg--ai { align-self: flex-start; }
+  .chat-msg--user { align-self: flex-end; flex-direction: row-reverse; }
+  .chat-msg__avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .chat-msg--ai .chat-msg__avatar { background: var(--color-brand-light); color: var(--color-brand); }
+  .chat-msg--user .chat-msg__avatar { background: var(--color-grey-100); color: var(--text-secondary); }
+  .chat-msg__bubble {
+    padding: var(--sp-12) var(--sp-16); border-radius: 12px;
+    font-size: 13px; line-height: 1.6; color: var(--text-primary);
+  }
+  .chat-msg--ai .chat-msg__bubble {
+    background: var(--color-grey-50); border: 1px solid var(--color-grey-200);
+    border-bottom-left-radius: 4px;
+  }
+  .chat-msg--user .chat-msg__bubble {
+    background: var(--color-brand); color: var(--text-inverse);
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat-suggestions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 0 var(--sp-24) var(--sp-16);
+  }
+  .chat-suggestion {
+    padding: 6px 12px; border-radius: var(--radius-full);
+    border: 1px solid var(--color-border); background: var(--color-white);
+    font-family: var(--font); font-size: 11px; font-weight: 500;
+    color: var(--text-secondary); cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .chat-suggestion:hover { border-color: var(--color-brand); color: var(--color-brand); }
+
+  .chat-input-bar {
+    display: flex; align-items: center; gap: var(--sp-10);
+    padding: var(--sp-16) var(--sp-20);
+    border-top: 1px solid var(--color-border);
+  }
+  .chat-input-bar__input {
+    flex: 1; padding: var(--sp-12) var(--sp-16);
+    font-family: var(--font); font-size: 13px;
+    border: 1px solid var(--color-border); border-radius: 10px;
+    background: var(--color-grey-50); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .chat-input-bar__input:focus {
+    border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-brand-ring);
+    background: var(--color-white);
+  }
+  .chat-input-bar__input::placeholder { color: var(--text-tertiary); }
+  .chat-input-bar__send {
+    width: 36px; height: 36px; border-radius: 10px; border: none;
+    background: var(--color-brand); color: var(--text-inverse);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .chat-input-bar__send:hover { background: var(--color-brand-hover); transform: scale(1.05); }
+  .chat-input-bar__send svg { width: 16px; height: 16px; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1100px) {
+    .split-layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+    }
+    .right-panel { max-height: 420px; }
+  }
+  @media (max-width: 768px) {
+    .status-main { padding: var(--sp-24) var(--sp-16); }
+    .status-tracker { padding: var(--sp-24) var(--sp-20); }
+    .tracker-steps { flex-direction: column; align-items: stretch; }
+    .tracker-connector { display: none; }
+    .tracker-step { flex-direction: row; text-align: left; gap: var(--sp-12); }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-header__top">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 6 9 12 15 18"/></svg>
+        </button>
+      </div>
+      <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-collapsed-mark">E</span>
+        <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
+        <span class="logo-sub">AI Entitlements Engine</span>
+      </a>
+    </div>
+    <nav class="app-nav">
+      <a href="home.html" data-nav-id="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="my-status.html" aria-current="page" data-nav-id="my-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">My Status</span>
+      </a>
+      <a href="submit.html" data-nav-id="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">Submit</span>
+      </a>
+      <a href="team-status.html" data-nav-id="team-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Team Status</span>
+      </a>
+      <a href="dashboard.html" data-nav-id="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Requests</span>
+      </a>
+    </nav>
+    <div class="app-nav-bottom">
+      <a href="workflows.html" data-nav-id="workflows">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><line x1="6.9" y1="11" x2="10.1" y2="6.5"/><line x1="13.9" y1="6.5" x2="17.1" y2="11"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        <span class="nav-label">Workflows</span>
+      </a>
+      <a href="resources.html" data-nav-id="resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="nav-label">Resources</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-controls">
+        <select class="role-switcher" id="role-switcher" onchange="setRole(this.value)">
+          <option value="admin">Super Admin</option>
+          <option value="bankops">Bank Operations</option>
+          <option value="manager">Manager</option>
+          <option value="employee">Employee</option>
+        </select>
+        <button class="sidebar-reset-btn" onclick="resetAllData()" title="Reset all data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+      <a href="#" class="user-profile">
+        <span class="user-profile__avatar">SS</span>
+        <div class="user-profile__info">
+          <span class="user-profile__name">Steve Sutanto</span>
+          <span class="user-profile__role">Employee</span>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <div class="app-content">
+  <header class="page-header-bar">
+    <div class="page-header-bar__left">
+      <span class="page-header-bar__eyebrow">Access Status</span>
+      <h1 class="page-header-bar__title">My Entitlements</h1>
+    </div>
+  </header>
+  <main id="main-content" class="status-main">
+
+    <!-- Stepper (always visible at top) -->
+    <section class="status-tracker">
+      <div class="tracker-header">
+        <span class="tracker-header__title">Access Request Progress</span>
+        <span class="tracker-header__badge">
+          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          In Progress
+        </span>
+      </div>
+      <div class="tracker-steps">
+        <div class="tracker-step tracker-step--done">
+          <div class="tracker-step__dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="tracker-step__label">Submitted</span>
+          <span class="tracker-step__time">Jul 7, 2:14 PM</span>
+          <div class="tracker-connector"></div>
+        </div>
+        <div class="tracker-step tracker-step--done">
+          <div class="tracker-step__dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="tracker-step__label">AI Extraction</span>
+          <span class="tracker-step__time">Jul 7, 2:14 PM</span>
+          <div class="tracker-connector"></div>
+        </div>
+        <div class="tracker-step tracker-step--active">
+          <div class="tracker-step__dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </div>
+          <span class="tracker-step__label">Identity Check</span>
+          <span class="tracker-step__time">Verifying...</span>
+          <div class="tracker-connector"></div>
+        </div>
+        <div class="tracker-step">
+          <div class="tracker-step__dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <span class="tracker-step__label">Compliance</span>
+          <span class="tracker-step__time">Pending</span>
+          <div class="tracker-connector"></div>
+        </div>
+        <div class="tracker-step">
+          <div class="tracker-step__dot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="tracker-step__label">Provisioned</span>
+          <span class="tracker-step__time">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split: Left (tabs) + Right (chat) -->
+    <div class="split-layout">
+
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-tab="verification">My Verification</button>
+          <button class="panel-tab" data-tab="documents">Documents<span class="panel-tab__dot"></span></button>
+        </div>
+        <div class="panel-content">
+
+          <!-- Verification Tab -->
+          <div class="tab-pane active" id="pane-verification">
+            <div class="access-rows">
+              <div class="access-row">
+                <span class="access-row__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <div class="access-row__info">
+                  <span class="access-row__name">Identity Verification (Plaid)</span>
+                  <span class="access-row__desc">Processing — estimated 1-2 minutes remaining</span>
+                </div>
+                <span class="access-row__status access-row__status--progress">Verifying</span>
+              </div>
+              <div class="access-row">
+                <span class="access-row__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </span>
+                <div class="access-row__info">
+                  <span class="access-row__name">Domestic Wire Transfer</span>
+                  <span class="access-row__desc">Limit: $15,000/txn — Awaiting identity verification</span>
+                </div>
+                <span class="access-row__status access-row__status--queued">Queued</span>
+              </div>
+              <div class="access-row">
+                <span class="access-row__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </span>
+                <div class="access-row__info">
+                  <span class="access-row__name">ACH Payment System</span>
+                  <span class="access-row__desc">Provisioned Jun 28, 2026 — Fully active</span>
+                </div>
+                <span class="access-row__status access-row__status--active">Active</span>
+              </div>
+              <div class="access-row">
+                <span class="access-row__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </span>
+                <div class="access-row__info">
+                  <span class="access-row__name">Lockbox System</span>
+                  <span class="access-row__desc">Provisioned May 12, 2026 — Read-only access</span>
+                </div>
+                <span class="access-row__status access-row__status--active">Active</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents Tab -->
+          <div class="tab-pane" id="pane-documents">
+            <div class="doc-items">
+              <div class="doc-item">
+                <div class="doc-item__icon doc-item__icon--pending">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="doc-item__info">
+                  <span class="doc-item__name">Plaid Identity Link</span>
+                  <span class="doc-item__desc">Connect your bank identity to verify authorized signer status. Estimated: 90 seconds.</span>
+                </div>
+                <button class="doc-item__action doc-item__action--primary" onclick="simulatePlaid(this)">Connect</button>
+              </div>
+              <div class="doc-item">
+                <div class="doc-item__icon doc-item__icon--done">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="doc-item__info">
+                  <span class="doc-item__name">Corporate Authorization Form</span>
+                  <span class="doc-item__desc">Auto-generated from manager submission. No action required.</span>
+                </div>
+                <span class="doc-item__action doc-item__action--done">Done</span>
+              </div>
+              <div class="doc-item">
+                <div class="doc-item__icon doc-item__icon--done">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="doc-item__info">
+                  <span class="doc-item__name">Wire Transfer Agreement</span>
+                  <span class="doc-item__desc">E-signed via DocuSign on Jul 5, 2026.</span>
+                </div>
+                <span class="doc-item__action doc-item__action--done">Done</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Panel (Chat Assistant) -->
+      <div class="right-panel">
+        <div class="chat-header">
+          <span class="chat-header__dot"></span>
+          <span class="chat-header__title">Entitle. Assistant</span>
+          <span class="chat-header__sub">Live context</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg chat-msg--ai">
+            <span class="chat-msg__avatar">E.</span>
+            <div class="chat-msg__bubble">Hi Steve! Your access request is in <strong>Identity Verification</strong>. Plaid is confirming your credentials — usually under 2 minutes. Want me to explain what happens next?</div>
+          </div>
+        </div>
+        <div class="chat-suggestions" id="chat-suggestions">
+          <button class="chat-suggestion" onclick="askSuggestion(this)">What happens next?</button>
+          <button class="chat-suggestion" onclick="askSuggestion(this)">How long until access?</button>
+          <button class="chat-suggestion" onclick="askSuggestion(this)">Who approved this?</button>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" class="chat-input-bar__input" id="chat-input" placeholder="Ask about your status..." aria-label="Chat with assistant">
+          <button class="chat-input-bar__send" id="chat-send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script src="persona-guide.js"></script>
+<script>
+// Tab switching
+document.querySelectorAll('.panel-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('pane-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// AI Chat
+const AI_RESPONSES = {
+  'what happens next': 'Once Plaid confirms your identity, the system runs a compliance check against your org\'s policies. If everything passes, your access is provisioned instantly — no manual steps.',
+  'how long until access': 'Most requests complete within <strong>5-10 minutes</strong> after identity verification. Your Wire and ACH access will activate simultaneously once approved.',
+  'who approved this': 'Your request was submitted by <strong>Jordan Smith</strong> (Corporate Controller) and will be reviewed by Bank Operations after compliance checks pass.',
+  'can i expedite': 'Identity verification is automated via Plaid — it\'s already the fastest step. Currently your request has no blockers.',
+  'what systems will i get': 'Based on your manager\'s submission: <strong>Domestic Wire Transfer</strong> ($15K/txn limit) and <strong>ACH Payment System</strong>.',
+  'what if verification fails': 'If Plaid can\'t match your identity, you\'ll be prompted to retry or upload a manual document. Your manager will also be notified.',
+};
+
+function getAIResponse(question) {
+  const q = question.toLowerCase().replace(/[?.,!]/g, '').trim();
+  for (const [key, response] of Object.entries(AI_RESPONSES)) {
+    if (q.includes(key) || key.split(' ').filter(w => w.length > 3).every(w => q.includes(w))) {
+      return response;
+    }
+  }
+  return 'Your request is progressing normally. The current step — <strong>Identity Verification</strong> — is handled automatically by Plaid. I\'ll notify you the moment it completes.';
+}
+
+function addMessage(text, isUser) {
+  const messages = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = 'chat-msg ' + (isUser ? 'chat-msg--user' : 'chat-msg--ai');
+  msg.innerHTML = `<span class="chat-msg__avatar">${isUser ? 'SS' : 'E.'}</span><div class="chat-msg__bubble">${text}</div>`;
+  messages.appendChild(msg);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage(text) {
+  if (!text.trim()) return;
+  addMessage(text, true);
+  document.getElementById('chat-suggestions').style.display = 'none';
+  setTimeout(() => addMessage(getAIResponse(text), false), 700 + Math.random() * 500);
+}
+
+function askSuggestion(btn) { sendMessage(btn.textContent); }
+
+document.getElementById('chat-send').addEventListener('click', () => {
+  const input = document.getElementById('chat-input');
+  sendMessage(input.value);
+  input.value = '';
+});
+document.getElementById('chat-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { sendMessage(e.target.value); e.target.value = ''; }
+});
+
+function simulatePlaid(btn) {
+  btn.textContent = 'Connecting...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = 'Done';
+    btn.className = 'doc-item__action doc-item__action--done';
+    btn.closest('.doc-item').querySelector('.doc-item__icon').className = 'doc-item__icon doc-item__icon--done';
+    btn.closest('.doc-item').querySelector('.doc-item__icon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    // Advance pipeline stepper
+    const activeStep = document.querySelector('.tracker-step--active');
+    if (activeStep) {
+      activeStep.classList.remove('tracker-step--active');
+      activeStep.classList.add('tracker-step--done');
+      activeStep.querySelector('.tracker-step__dot').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+      activeStep.querySelector('.tracker-step__time').textContent = 'Just now';
+      const next = activeStep.nextElementSibling;
+      if (next && next.classList.contains('tracker-step')) {
+        next.classList.add('tracker-step--active');
+        next.querySelector('.tracker-step__dot').innerHTML = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        next.querySelector('.tracker-step__time').textContent = 'Running...';
+      }
+    }
+
+    // Update verification row
+    const rows = document.querySelectorAll('.access-row');
+    rows[0].querySelector('.access-row__status').className = 'access-row__status access-row__status--active';
+    rows[0].querySelector('.access-row__status').textContent = 'Verified';
+    rows[0].querySelector('.access-row__desc').textContent = 'Completed — Identity confirmed via Plaid';
+
+    // Remove dot indicator from Documents tab
+    const dot = document.querySelector('.panel-tab__dot');
+    if (dot) dot.remove();
+
+    addMessage('Identity verified via Plaid! The pipeline is now running the <strong>Compliance Check</strong> — fully automated, should complete in ~30 seconds.', false);
+  }, 2500);
+}
+</script>
+</body>
+</html>

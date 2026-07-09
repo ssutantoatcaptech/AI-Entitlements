@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entitle. — Team Status</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .team-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-32) 48px var(--sp-48);
+    gap: var(--sp-24);
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ─── Team Members List ─── */
+  .team-panel {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+  }
+  .team-panel__header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: var(--sp-20);
+  }
+  .team-panel__title {
+    font-size: 18px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em;
+  }
+  .team-panel__badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: var(--radius-full);
+    font-size: 12px; font-weight: 600;
+    background: #fef8e7; color: #92600a;
+  }
+
+  .team-members { display: flex; flex-direction: column; gap: 0; }
+  .team-member {
+    display: flex; align-items: center; gap: var(--sp-16);
+    padding: var(--sp-16) 0;
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .team-member:first-child { border-top: none; padding-top: 0; }
+  .team-member__avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--color-grey-100); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--text-secondary); flex-shrink: 0;
+  }
+  .team-member__info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .team-member__name { font-size: var(--text-body); font-weight: 600; color: var(--text-primary); }
+  .team-member__desc { font-size: var(--text-xs); color: var(--text-tertiary); line-height: 1.5; }
+  .team-member__status {
+    padding: 4px 12px; border-radius: var(--radius-full);
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .team-member__status--progress { background: #e8f4fd; color: #0369a1; }
+  .team-member__status--waiting { background: #fef8e7; color: #92600a; }
+  .team-member__status--complete { background: var(--color-success-bg); color: var(--color-success); }
+
+  /* ─── Review Card ─── */
+  .review-section { margin-top: var(--sp-8); }
+  .review-section__header {
+    display: flex; align-items: center; gap: var(--sp-12); margin-bottom: var(--sp-16);
+  }
+  .review-section__icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fef8e7; color: #92600a;
+  }
+  .review-section__icon svg { width: 18px; height: 18px; }
+  .review-section__title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .review-section__subtitle { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+  .review-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+    display: flex; flex-direction: column; gap: var(--sp-16);
+    position: relative; overflow: hidden;
+    transition: box-shadow 0.3s, border-color 0.3s;
+  }
+  .review-card::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+    width: 3px; background: #edc841;
+  }
+  .review-card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    border-color: transparent;
+  }
+  .review-card__top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-12);
+  }
+  .review-card__who { display: flex; flex-direction: column; gap: 2px; }
+  .review-card__name { font-size: var(--text-body); font-weight: 600; color: var(--text-primary); }
+  .review-card__meta { font-size: var(--text-xs); color: var(--text-tertiary); }
+  .review-card__request {
+    font-size: var(--text-small); font-style: italic; color: var(--text-secondary); line-height: 1.6;
+  }
+  .review-card__request::before { content: '\201C'; color: var(--color-brand); font-weight: 600; }
+  .review-card__request::after { content: '\201D'; color: var(--color-brand); font-weight: 600; }
+  .review-card__checks {
+    display: flex; flex-direction: column; gap: var(--sp-8);
+    padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-sm);
+    background: var(--color-grey-50); border: 1px solid var(--color-grey-200);
+  }
+  .review-card__check {
+    display: flex; align-items: center; gap: var(--sp-8);
+    font-size: var(--text-xs); color: var(--text-secondary);
+  }
+  .review-card__check svg { width: 14px; height: 14px; color: var(--color-success); flex-shrink: 0; }
+  .review-card__footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: var(--sp-12); border-top: 1px solid var(--color-grey-100);
+  }
+  .review-card__time { font-size: var(--text-xs); color: var(--text-tertiary); }
+  .review-card__actions { display: flex; gap: var(--sp-8); }
+  .review-card__btn {
+    padding: 8px 16px; border-radius: var(--radius-xs); border: none;
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; display: inline-flex;
+    align-items: center; gap: 6px;
+  }
+  .review-card__btn--approve {
+    background: var(--color-brand); color: var(--text-inverse);
+  }
+  .review-card__btn--approve:hover { background: var(--color-brand-hover); }
+  .review-card__btn--reject {
+    background: var(--color-grey-100); color: var(--text-secondary);
+  }
+  .review-card__btn--reject:hover { background: var(--color-grey-200); }
+  .review-card__btn svg { width: 14px; height: 14px; }
+
+  /* ─── AI Insight Bar ─── */
+  .ai-insight {
+    display: flex; align-items: center; gap: var(--sp-12);
+    padding: var(--sp-16) var(--sp-20);
+    background: #eef6ff; border: 1px solid rgba(0, 94, 184, 0.12);
+    border-radius: var(--radius-sm);
+  }
+  .ai-insight__icon { width: 18px; height: 18px; color: var(--color-brand); flex-shrink: 0; }
+  .ai-insight__text { font-size: var(--text-small); color: var(--text-primary); line-height: 1.5; }
+  .ai-insight__text strong { font-weight: 600; }
+
+  @media (max-width: 768px) {
+    .team-main { padding: var(--sp-32) var(--sp-16); }
+    .team-member { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-header__top">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 6 9 12 15 18"/></svg>
+        </button>
+      </div>
+      <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-collapsed-mark">E</span>
+        <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
+        <span class="logo-sub">AI Entitlements Engine</span>
+      </a>
+    </div>
+    <nav class="app-nav">
+      <a href="home.html" data-nav-id="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="submit.html" data-nav-id="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">Submit</span>
+      </a>
+      <a href="team-status.html" aria-current="page" data-nav-id="team-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Team Status</span>
+      </a>
+      <a href="dashboard.html" data-nav-id="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Requests</span>
+      </a>
+      <a href="my-status.html" data-nav-id="my-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">My Status</span>
+      </a>
+    </nav>
+    <div class="app-nav-bottom">
+      <a href="workflows.html" data-nav-id="workflows">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><line x1="6.9" y1="11" x2="10.1" y2="6.5"/><line x1="13.9" y1="6.5" x2="17.1" y2="11"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        <span class="nav-label">Workflows</span>
+      </a>
+      <a href="resources.html" data-nav-id="resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="nav-label">Resources</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-controls">
+        <select class="role-switcher" id="role-switcher" onchange="setRole(this.value)">
+          <option value="admin">Super Admin</option>
+          <option value="bankops">Bank Operations</option>
+          <option value="manager">Manager</option>
+          <option value="employee">Employee</option>
+        </select>
+        <button class="sidebar-reset-btn" onclick="resetAllData()" title="Reset all data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+      <a href="#" class="user-profile">
+        <span class="user-profile__avatar">JS</span>
+        <div class="user-profile__info">
+          <span class="user-profile__name">Jordan Smith</span>
+          <span class="user-profile__role">Manager</span>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <div class="app-content">
+  <header class="page-header-bar">
+    <div class="page-header-bar__left">
+      <span class="page-header-bar__eyebrow">Team Management</span>
+      <h1 class="page-header-bar__title">Onboarding Status</h1>
+    </div>
+  </header>
+  <main id="main-content" class="team-main">
+
+    <!-- AI Insight -->
+    <div class="ai-insight">
+      <svg class="ai-insight__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span class="ai-insight__text"><strong>AI Insight:</strong> Jenna Dorsey's RTP access request needs your review. Nathan's identity check is 80% complete — estimated 1 minute remaining.</span>
+    </div>
+
+    <!-- Team Members Panel -->
+    <section class="team-panel">
+      <div class="team-panel__header">
+        <span class="team-panel__title">Team Onboarding Status</span>
+        <span class="team-panel__badge">3 In Progress</span>
+      </div>
+      <div class="team-members">
+        <div class="team-member">
+          <span class="team-member__avatar">NJ</span>
+          <div class="team-member__info">
+            <span class="team-member__name">Nathan Jewell</span>
+            <span class="team-member__desc">Wire + ACH onboarding — Identity check in progress via Plaid. Estimated 1-2 minutes remaining.</span>
+          </div>
+          <span class="team-member__status team-member__status--progress">Verifying</span>
+        </div>
+        <div class="team-member">
+          <span class="team-member__avatar">JD</span>
+          <div class="team-member__info">
+            <span class="team-member__name">Jenna Dorsey</span>
+            <span class="team-member__desc">RTP access upgrade — All checks passed. Awaiting your review and approval to provision.</span>
+          </div>
+          <span class="team-member__status team-member__status--waiting">Pending Review</span>
+        </div>
+        <div class="team-member">
+          <span class="team-member__avatar">MR</span>
+          <div class="team-member__info">
+            <span class="team-member__name">Marcus Reed</span>
+            <span class="team-member__desc">Cash management access — Fully provisioned on Jul 5, 2026. All systems active.</span>
+          </div>
+          <span class="team-member__status team-member__status--complete">Done</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pending Review Card -->
+    <section class="review-section">
+      <div class="review-section__header">
+        <div class="review-section__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <span class="review-section__title">Needs Your Approval</span>
+          <span class="review-section__subtitle">1 request ready for review</span>
+        </div>
+      </div>
+
+      <article class="review-card">
+        <div class="review-card__top">
+          <div class="review-card__who">
+            <span class="review-card__name">Jenna Dorsey</span>
+            <span class="review-card__meta">Ford Motor Company · Treasury Manager</span>
+          </div>
+          <span class="badge badge-awaiting">Awaiting Approval</span>
+        </div>
+        <p class="review-card__request">Upgrade Jenna to Real-Time Payments (RTP) access — she handles vendor payments and needs send/receive capability.</p>
+        <div class="review-card__checks">
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Identity verified via Plaid (score: 98%)
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Authorized signer confirmed (existing user)
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Policy gate: RTP limits within corporate threshold
+          </div>
+          <div class="review-card__check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            No document gate triggered
+          </div>
+        </div>
+        <div class="review-card__footer">
+          <span class="review-card__time">Submitted 45 minutes ago</span>
+          <div class="review-card__actions">
+            <button class="review-card__btn review-card__btn--reject" onclick="rejectReview(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Reject
+            </button>
+            <button class="review-card__btn review-card__btn--approve" onclick="approveReview(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Approve & Provision
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script src="persona-guide.js"></script>
+<script>
+function approveReview(btn) {
+  const card = btn.closest('.review-card');
+  card.style.borderColor = 'var(--color-success)';
+  card.querySelector('::before');
+  card.style.cssText = 'border-color: var(--color-success); opacity: 0.7;';
+  const badge = card.querySelector('.badge');
+  badge.className = 'badge badge-complete';
+  badge.textContent = 'Provisioned';
+  const actions = card.querySelector('.review-card__actions');
+  actions.innerHTML = '<span style="font-size:12px;font-weight:600;color:var(--color-success);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> Approved</span>';
+
+  // Update team member status
+  const members = document.querySelectorAll('.team-member');
+  members.forEach(m => {
+    if (m.querySelector('.team-member__name').textContent === 'Jenna Dorsey') {
+      const status = m.querySelector('.team-member__status');
+      status.className = 'team-member__status team-member__status--complete';
+      status.textContent = 'Done';
+      m.querySelector('.team-member__desc').textContent = 'RTP access — Just provisioned. All systems active.';
+    }
+  });
+
+  // Update section subtitle
+  document.querySelector('.review-section__subtitle').textContent = 'All caught up!';
+}
+
+function rejectReview(btn) {
+  const card = btn.closest('.review-card');
+  card.style.cssText = 'border-color: var(--color-grey-200); opacity: 0.5;';
+  const badge = card.querySelector('.badge');
+  badge.className = 'badge badge-failed';
+  badge.textContent = 'Rejected';
+  const actions = card.querySelector('.review-card__actions');
+  actions.innerHTML = '<span style="font-size:12px;font-weight:500;color:var(--text-tertiary);">Request declined</span>';
+  document.querySelector('.review-section__subtitle').textContent = 'All caught up!';
+}
+</script>
+</body>
+</html>

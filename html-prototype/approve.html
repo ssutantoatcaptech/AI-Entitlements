@@ -10,34 +10,12 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding: var(--sp-48) 48px;
+    padding: var(--sp-32) 48px var(--sp-48);
     gap: var(--sp-32);
-    max-width: 1024px;
+    max-width: 1200px;
     margin: 0 auto;
     width: 100%;
   }
-
-  .page-eyebrow {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-brand);
-    margin-bottom: 4px;
-  }
-
-  /* Back link */
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-4);
-    font-size: var(--text-small);
-    color: var(--text-tertiary);
-    text-decoration: none;
-    transition: color var(--transition);
-  }
-  .back-link:hover { color: var(--color-brand); }
-  .back-link svg { width: 16px; height: 16px; }
 
   /* Summary card (top) */
   .summary-card {
@@ -294,38 +272,89 @@
 <div class="app-shell">
   <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
     <div class="sidebar-header">
+      <div class="sidebar-header__top">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 6 9 12 15 18"/></svg>
+        </button>
+      </div>
       <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-collapsed-mark">E</span>
         <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
         <span class="logo-sub">AI Entitlements Engine</span>
       </a>
-      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
     </div>
     <nav class="app-nav">
-      <a href="home.html">
+      <a href="home.html" data-nav-id="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span class="nav-label">Home</span>
       </a>
-      <a href="submit.html">
+      <a href="submit.html" data-nav-id="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         <span class="nav-label">Submit</span>
       </a>
-      <a href="dashboard.html">
+      <a href="my-status.html" data-nav-id="my-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">My Status</span>
+      </a>
+      <a href="team-status.html" data-nav-id="team-status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Team Status</span>
+      </a>
+      <a href="dashboard.html" data-nav-id="dashboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span class="nav-label">Requests</span>
       </a>
+      <a href="activity.html" data-nav-id="activity" data-admin-only>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">Activity</span>
+      </a>
     </nav>
+    <div class="app-nav-bottom">
+      <a href="workflows.html" data-nav-id="workflows" data-admin-only>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><line x1="6.9" y1="11" x2="10.1" y2="6.5"/><line x1="13.9" y1="6.5" x2="17.1" y2="11"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        <span class="nav-label">Workflows</span>
+      </a>
+      <a href="resources.html" data-nav-id="resources" data-admin-only>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="nav-label">Resources</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-controls">
+        <select class="role-switcher" id="role-switcher" onchange="setRole(this.value)">
+          <option value="admin">Super Admin</option>
+          <option value="bankops">Bank Operations</option>
+          <option value="manager">Manager</option>
+          <option value="employee">Employee</option>
+        </select>
+        <button class="sidebar-reset-btn" onclick="resetAllData()" title="Reset all data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+      <a href="#" class="user-profile">
+        <span class="user-profile__avatar">JS</span>
+        <div class="user-profile__info">
+          <span class="user-profile__name">Jordan Smith</span>
+          <span class="user-profile__role">Admin</span>
+        </div>
+      </a>
+    </div>
   </aside>
 
   <div class="app-content">
+  <header class="page-header-bar">
+    <div class="page-header-bar__left">
+      <span class="page-header-bar__eyebrow">Review</span>
+      <h1 class="page-header-bar__title">Approve Request</h1>
+    </div>
+    <div class="page-header-bar__actions">
+      <a href="dashboard.html" class="btn btn-ghost">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Requests
+      </a>
+    </div>
+  </header>
   <main id="main-content" class="approve-main" aria-labelledby="approve-heading">
-    <a href="dashboard.html" class="back-link">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      Back to Requests
-    </a>
-
-    <p class="page-eyebrow">Review</p>
 
     <!-- Summary Card -->
     <div class="summary-card animate-in" id="summary-card">
