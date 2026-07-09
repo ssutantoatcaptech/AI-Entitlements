@@ -355,6 +355,78 @@
 <script src="shared.js"></script>
 <script src="persona-guide.js"></script>
 <script>
+// ─── Wire to localStorage ───
+function getRequests() {
+  return JSON.parse(localStorage.getItem('aie_requests') || '[]');
+}
+
+function renderTeamFromData() {
+  advanceTimers();
+  const requests = getRequests();
+  if (!requests.length) return;
+
+  const membersEl = document.querySelector('.team-members');
+  const bannerText = document.querySelector('.approval-banner__text');
+  const badgeEl = document.querySelector('.team-panel__badge');
+
+  let html = '';
+  let inProgress = 0;
+  let pendingApproval = [];
+
+  requests.forEach(req => {
+    const initials = req.target_name.split(' ').map(w => w[0]).join('');
+    let statusCls, statusLabel, desc;
+
+    if (req.status === 'provisioned') {
+      statusCls = 'complete'; statusLabel = 'Done';
+      desc = `${req.request_text.slice(0, 50)} — Fully provisioned. All systems active.`;
+    } else if (req.status === 'rejected') {
+      statusCls = 'complete'; statusLabel = 'Rejected';
+      desc = `${req.request_text.slice(0, 50)} — Request was declined.`;
+    } else if (req.status === 'awaiting_approval') {
+      statusCls = 'waiting'; statusLabel = 'Pending Review';
+      desc = `${req.request_text.slice(0, 50)} — All checks passed. Awaiting review.`;
+      pendingApproval.push(req);
+      inProgress++;
+    } else {
+      statusCls = 'progress'; statusLabel = formatStatus(req.status);
+      desc = `${req.request_text.slice(0, 50)} — ${getContextMessage(req.status, req)}`;
+      inProgress++;
+    }
+
+    html += `<div class="team-member">
+      <span class="team-member__avatar">${initials}</span>
+      <div class="team-member__info">
+        <span class="team-member__name">${req.target_name}</span>
+        <span class="team-member__desc">${desc}</span>
+      </div>
+      <span class="team-member__status team-member__status--${statusCls}">${statusLabel}</span>
+    </div>`;
+  });
+
+  if (html) membersEl.innerHTML = html;
+  if (badgeEl) badgeEl.textContent = inProgress > 0 ? `${inProgress} In Progress` : 'All Complete';
+
+  // Update approval banner
+  if (pendingApproval.length > 0) {
+    bannerText.innerHTML = `<strong>Needs Your Approval</strong> — ${pendingApproval.length} request${pendingApproval.length > 1 ? 's' : ''} ready for review`;
+    document.getElementById('approval-banner').style.display = '';
+    // Update review card with latest pending
+    const latest = pendingApproval[0];
+    const reviewName = document.querySelector('.review-card__name');
+    const reviewMeta = document.querySelector('.review-card__meta');
+    const reviewReq = document.querySelector('.review-card__request');
+    if (reviewName) reviewName.textContent = latest.target_name;
+    if (reviewMeta) reviewMeta.textContent = `${latest.company_name} · ${latest.request_text.slice(0, 40)}`;
+    if (reviewReq) reviewReq.textContent = latest.request_text;
+  } else {
+    bannerText.innerHTML = '<strong>All caught up</strong> — No pending approvals';
+  }
+}
+
+renderTeamFromData();
+setInterval(renderTeamFromData, 3000);
+
 function toggleApprovalDetail() {
   const banner = document.getElementById('approval-banner');
   const detail = document.getElementById('review-detail');
@@ -363,6 +435,14 @@ function toggleApprovalDetail() {
 }
 
 function approveReview(btn) {
+  // Write to localStorage
+  const requests = getRequests();
+  const pending = requests.find(r => r.status === 'awaiting_approval');
+  if (pending) {
+    pending.status = 'provisioned';
+    localStorage.setItem('aie_requests', JSON.stringify(requests));
+  }
+
   const card = btn.closest('.review-card');
   card.style.cssText = 'border-color: var(--color-success); opacity: 0.7;';
   const badge = card.querySelector('.badge');
@@ -371,22 +451,18 @@ function approveReview(btn) {
   const actions = card.querySelector('.review-card__actions');
   actions.innerHTML = '<span style="font-size:12px;font-weight:600;color:var(--color-success);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> Approved</span>';
 
-  const members = document.querySelectorAll('.team-member');
-  members.forEach(m => {
-    if (m.querySelector('.team-member__name').textContent === 'Jenna Dorsey') {
-      const status = m.querySelector('.team-member__status');
-      status.className = 'team-member__status team-member__status--complete';
-      status.textContent = 'Done';
-      m.querySelector('.team-member__desc').textContent = 'RTP access — Just provisioned. All systems active.';
-    }
-  });
-
-  // Update banner text
-  const bannerText = document.querySelector('.approval-banner__text');
-  bannerText.innerHTML = '<strong>All caught up</strong> — No pending approvals';
+  setTimeout(renderTeamFromData, 500);
 }
 
 function rejectReview(btn) {
+  // Write to localStorage
+  const requests = getRequests();
+  const pending = requests.find(r => r.status === 'awaiting_approval');
+  if (pending) {
+    pending.status = 'rejected';
+    localStorage.setItem('aie_requests', JSON.stringify(requests));
+  }
+
   const card = btn.closest('.review-card');
   card.style.cssText = 'border-color: var(--color-grey-200); opacity: 0.5;';
   const badge = card.querySelector('.badge');
@@ -395,8 +471,7 @@ function rejectReview(btn) {
   const actions = card.querySelector('.review-card__actions');
   actions.innerHTML = '<span style="font-size:12px;font-weight:500;color:var(--text-tertiary);">Request declined</span>';
 
-  const bannerText = document.querySelector('.approval-banner__text');
-  bannerText.innerHTML = '<strong>All caught up</strong> — No pending approvals';
+  setTimeout(renderTeamFromData, 500);
 }
 </script>
 </body>

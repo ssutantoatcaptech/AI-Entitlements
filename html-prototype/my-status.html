@@ -553,6 +553,122 @@
 <script src="shared.js"></script>
 <script src="persona-guide.js"></script>
 <script>
+// ─── Wire to localStorage ───
+const STATUS_STEPS = [
+  { key: 'submitted', label: 'Submitted', icon: 'check' },
+  { key: 'idv_in_progress', label: 'Identity Check', icon: 'spinner' },
+  { key: 'orchestrating', label: 'AI Extraction', icon: 'spinner' },
+  { key: 'agents_working', label: 'Compliance', icon: 'shield' },
+  { key: 'awaiting_approval', label: 'Approval', icon: 'clock' },
+  { key: 'provisioned', label: 'Provisioned', icon: 'check' },
+];
+
+function getLatestRequest() {
+  const requests = JSON.parse(localStorage.getItem('aie_requests') || '[]');
+  if (!requests.length) return null;
+  return [...requests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+}
+
+function renderTracker(req) {
+  if (!req) return;
+  const stepsEl = document.querySelector('.tracker-steps');
+  const badgeEl = document.querySelector('.tracker-header__badge');
+  const currentIdx = STATUS_STEPS.findIndex(s => s.key === req.status);
+
+  const icons = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    spinner: '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  };
+
+  let html = '';
+  STATUS_STEPS.forEach((step, i) => {
+    const isDone = i < currentIdx;
+    const isActive = i === currentIdx;
+    const cls = isDone ? 'tracker-step--done' : isActive ? 'tracker-step--active' : '';
+    const icon = isDone ? icons.check : isActive ? icons.spinner : icons[step.icon] || icons.check;
+    const time = isDone ? 'Complete' : isActive ? 'In progress...' : '—';
+    const connector = i < STATUS_STEPS.length - 1 ? '<div class="tracker-connector"></div>' : '';
+    html += `<div class="tracker-step ${cls}">
+      <div class="tracker-step__dot">${icon}</div>
+      <span class="tracker-step__label">${step.label}</span>
+      <span class="tracker-step__time">${time}</span>
+      ${connector}
+    </div>`;
+  });
+  stepsEl.innerHTML = html;
+
+  // Badge
+  if (req.status === 'provisioned') {
+    badgeEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> Complete';
+    badgeEl.style.background = 'var(--color-success-bg)';
+    badgeEl.style.color = 'var(--color-success)';
+  } else if (req.status === 'rejected') {
+    badgeEl.innerHTML = 'Rejected';
+    badgeEl.style.background = '#fef2f2';
+    badgeEl.style.color = '#dc2626';
+  } else {
+    badgeEl.innerHTML = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> In Progress';
+  }
+
+  // Update header title with request context
+  const headerTitle = document.querySelector('.tracker-header__title');
+  if (headerTitle) headerTitle.textContent = `Request: ${req.request_text.slice(0, 60)}${req.request_text.length > 60 ? '...' : ''}`;
+
+  // Update verification rows based on identified systems
+  updateAccessRows(req);
+}
+
+function updateAccessRows(req) {
+  const rowsContainer = document.querySelector('.access-rows');
+  if (!rowsContainer || !req) return;
+
+  const systems = req.identified_systems || [];
+  const isComplete = req.status === 'provisioned';
+  const isVerifying = ['idv_in_progress'].includes(req.status);
+  const isPastIdv = ['orchestrating', 'agents_working', 'awaiting_approval', 'provisioned'].includes(req.status);
+
+  let html = '';
+  // IDV row
+  const idvStatus = isPastIdv || isComplete ? 'active' : isVerifying ? 'progress' : 'queued';
+  const idvLabel = isPastIdv || isComplete ? 'Verified' : isVerifying ? 'Verifying' : 'Queued';
+  const idvDesc = isPastIdv || isComplete ? 'Completed — Identity confirmed via Plaid' : isVerifying ? 'Processing — estimated 1-2 minutes remaining' : 'Pending';
+  html += `<div class="access-row">
+    <span class="access-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <div class="access-row__info"><span class="access-row__name">Identity Verification (Plaid)</span><span class="access-row__desc">${idvDesc}</span></div>
+    <span class="access-row__status access-row__status--${idvStatus}">${idvLabel}</span>
+  </div>`;
+
+  // System rows from request
+  systems.forEach(sysId => {
+    const name = getSystemName(sysId);
+    const sysStatus = isComplete ? 'active' : 'queued';
+    const sysLabel = isComplete ? 'Active' : 'Queued';
+    const sysDesc = isComplete ? `Provisioned — Fully active` : `Awaiting pipeline completion`;
+    html += `<div class="access-row">
+      <span class="access-row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+      <div class="access-row__info"><span class="access-row__name">${name}</span><span class="access-row__desc">${sysDesc}</span></div>
+      <span class="access-row__status access-row__status--${sysStatus}">${sysLabel}</span>
+    </div>`;
+  });
+
+  if (html) rowsContainer.innerHTML = html;
+}
+
+function pollStatus() {
+  advanceTimers();
+  const req = getLatestRequest();
+  if (req) renderTracker(req);
+}
+
+// Initial render + poll
+const latestReq = getLatestRequest();
+if (latestReq) {
+  renderTracker(latestReq);
+  setInterval(pollStatus, 3000);
+}
+
 // Tab switching
 document.querySelectorAll('.panel-tab').forEach(tab => {
   tab.addEventListener('click', () => {
