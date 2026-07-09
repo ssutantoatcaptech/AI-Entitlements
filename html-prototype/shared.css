@@ -372,6 +372,7 @@ html, body {
 
 /* User Profile (sidebar footer) */
 .sidebar-footer {
+  margin-top: auto;
   padding: var(--sp-12);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
