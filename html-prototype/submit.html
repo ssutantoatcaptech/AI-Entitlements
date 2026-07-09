@@ -17,83 +17,64 @@
     width: 100%;
   }
 
-  /* Top area */
-  .submit-top {
+  /* Header */
+  .submit-header {
     width: 100%;
-    max-width: 680px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: var(--sp-12);
-    margin-bottom: var(--sp-40);
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-24);
   }
-  .submit-top h1 {
+  .submit-header h1 {
     font-size: 28px;
     font-weight: 700;
     color: var(--text-primary);
     letter-spacing: -0.02em;
   }
-  .submit-top p {
+  .submit-header p {
     font-size: 16px;
     color: var(--text-secondary);
     line-height: 1.7;
   }
 
-  /* Starter prompts */
-  .starters {
+  /* Tabs */
+  .submit-tabs {
     width: 100%;
-    max-width: 680px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--color-border);
     margin-bottom: var(--sp-32);
   }
-  .starter-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 20px 22px;
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 16px;
+  .submit-tab {
+    padding: var(--sp-12) var(--sp-20);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
     cursor: pointer;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
-    text-align: left;
-  }
-  .starter-card:hover {
-    border-color: var(--color-brand);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
-    transform: translateY(-4px);
-  }
-  .starter-card__icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    bottom: -1px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: rgba(0, 94, 184, 0.06);
+    gap: 8px;
+  }
+  .submit-tab:hover { color: var(--text-primary); }
+  .submit-tab.active {
     color: var(--color-brand);
-  }
-  .starter-card__icon svg { width: 20px; height: 20px; }
-  .starter-card__text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .starter-card__title {
-    font-size: 15px;
+    border-bottom-color: var(--color-brand);
     font-weight: 600;
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
   }
-  .starter-card__desc {
-    font-size: 13px;
-    color: var(--text-tertiary);
-    line-height: 1.5;
-  }
+  .submit-tab svg { width: 16px; height: 16px; }
+
+  /* Tab panels */
+  .tab-panel { display: none; width: 100%; }
+  .tab-panel.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ─── AI TAB ─── */
 
   /* Chat input area */
   .chat-area {
@@ -102,6 +83,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-16);
+    margin-bottom: var(--sp-32);
   }
   .chat-input-wrapper {
     position: relative;
@@ -158,11 +140,10 @@
     font-size: 13px;
     color: var(--text-tertiary);
     padding: 0 4px;
-    padding-bottom: var(--sp-64);
   }
   .chat-hint svg { width: 14px; height: 14px; }
 
-  /* Extracted entities — appear below input as AI parses */
+  /* Extracted entities */
   .entities {
     display: flex;
     flex-wrap: wrap;
@@ -183,27 +164,101 @@
     opacity: 0;
     transform: translateY(8px);
   }
-  .entity-chip--person {
-    background: rgba(0, 94, 184, 0.08);
-    color: var(--color-brand);
-  }
-  .entity-chip--system {
-    background: rgba(14, 122, 11, 0.08);
-    color: var(--color-success);
-  }
-  .entity-chip--company {
-    background: rgba(253, 218, 36, 0.15);
-    color: #92600a;
-  }
-  .entity-chip--limit {
-    background: var(--color-grey-100);
-    color: var(--text-secondary);
-  }
+  .entity-chip--person { background: rgba(0, 94, 184, 0.08); color: var(--color-brand); }
+  .entity-chip--system { background: rgba(14, 122, 11, 0.08); color: var(--color-success); }
+  .entity-chip--company { background: rgba(253, 218, 36, 0.15); color: #92600a; }
+  .entity-chip--limit { background: var(--color-grey-100); color: var(--text-secondary); }
   .entity-chip svg { width: 14px; height: 14px; }
 
   @keyframes chipIn {
     from { opacity: 0; transform: translateY(8px) scale(0.95); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Starter prompts */
+  .starters-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: var(--sp-16);
+    width: 100%;
+    max-width: 680px;
+  }
+  .starters {
+    width: 100%;
+    max-width: 680px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding-bottom: var(--sp-64);
+  }
+  .starter-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 22px;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    text-align: left;
+  }
+  .starter-card:hover {
+    border-color: var(--color-brand);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
+    transform: translateY(-4px);
+  }
+  .starter-card__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(0, 94, 184, 0.06);
+    color: var(--color-brand);
+  }
+  .starter-card__icon svg { width: 20px; height: 20px; }
+  .starter-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .starter-card__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .starter-card__desc {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+  }
+
+  /* ─── FORM TAB ─── */
+  .form-panel {
+    width: 100%;
+    max-width: 680px;
+  }
+  .form-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-24);
+    margin-bottom: var(--sp-64);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-16);
   }
 
   /* Processing state */
@@ -212,8 +267,9 @@
     flex-direction: column;
     align-items: center;
     gap: var(--sp-16);
-    padding: var(--sp-32);
+    padding: var(--sp-48);
     text-align: center;
+    width: 100%;
   }
   .processing.active { display: flex; }
   .processing__spinner {
@@ -243,6 +299,7 @@
     .submit-main { padding: var(--sp-32) var(--sp-16); }
     .starters { grid-template-columns: 1fr; }
     .chat-input { font-size: 16px; padding: 16px 20px; padding-right: 70px; }
+    .form-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -278,67 +335,120 @@
   <div class="app-content">
   <main id="main-content" class="submit-main">
 
-    <div class="submit-top animate-in">
-      <h1>What do you need?</h1>
-      <p>Describe the entitlement change in your own words. The AI engine will detect the systems, verify permissions, and route for approval.</p>
+    <!-- Page header -->
+    <div class="submit-header animate-in">
+      <h1>New Request</h1>
+      <p>Submit an entitlement change using AI or the traditional form.</p>
     </div>
 
-    <!-- Starter prompts for new users -->
-    <div class="starters animate-in animate-in-delay-1" id="starters">
-      <div class="starter-card" onclick="useStarter(this)" data-prompt="I just hired a new employee and they need access to domestic wires and ACH payments.">
-        <div class="starter-card__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        </div>
-        <div class="starter-card__text">
-          <span class="starter-card__title">New hire onboarding</span>
-          <span class="starter-card__desc">Set up system access for a new team member</span>
-        </div>
-      </div>
-      <div class="starter-card" onclick="useStarter(this)" data-prompt="I need to increase the wire transfer limit for an existing user to $25,000 per transaction.">
-        <div class="starter-card__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-        </div>
-        <div class="starter-card__text">
-          <span class="starter-card__title">Increase limits</span>
-          <span class="starter-card__desc">Raise transaction or daily limits for a user</span>
-        </div>
-      </div>
-      <div class="starter-card" onclick="useStarter(this)" data-prompt="Please add international wire access for our new VP of Operations. They'll need send and receive capabilities.">
-        <div class="starter-card__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </div>
-        <div class="starter-card__text">
-          <span class="starter-card__title">International access</span>
-          <span class="starter-card__desc">Enable cross-border wire or payment capabilities</span>
-        </div>
-      </div>
-      <div class="starter-card" onclick="useStarter(this)" data-prompt="Remove all entitlements for an employee who is leaving the company at end of this week.">
-        <div class="starter-card__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
-        </div>
-        <div class="starter-card__text">
-          <span class="starter-card__title">Offboarding</span>
-          <span class="starter-card__desc">Remove or revoke access for a departing employee</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Chat input -->
-    <div class="chat-area animate-in animate-in-delay-2" id="chat-area">
-      <div class="chat-input-wrapper">
-        <textarea class="chat-input" id="chat-input" rows="1" placeholder="e.g. &quot;I just hired Nathan. He needs access to domestic wires and ACH. Wire limit should be $15,000.&quot;" aria-label="Describe your entitlement request"></textarea>
-        <button class="chat-send" id="chat-send" onclick="handleSubmit()" aria-label="Send request">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-      </div>
-      <div class="entities" id="entities"></div>
-      <span class="chat-hint">
+    <!-- Tabs -->
+    <div class="submit-tabs animate-in" role="tablist">
+      <button class="submit-tab active" role="tab" data-tab="ai" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        AI will detect people, systems, and limits as you type
-      </span>
+        AI Assistant
+      </button>
+      <button class="submit-tab" role="tab" data-tab="form" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Manual Form
+      </button>
     </div>
 
-    <!-- Processing state (shown after submit) -->
+    <!-- AI Tab -->
+    <div class="tab-panel active" id="panel-ai">
+      <!-- Chat input (above prompts) -->
+      <div class="chat-area animate-in animate-in-delay-1" id="chat-area">
+        <div class="chat-input-wrapper">
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Describe what you need — e.g. &quot;I just hired Nathan. He needs access to domestic wires and ACH. Wire limit $15,000.&quot;" aria-label="Describe your entitlement request"></textarea>
+          <button class="chat-send" id="chat-send" onclick="handleSubmit()" aria-label="Send request">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div class="entities" id="entities"></div>
+        <span class="chat-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          AI will detect people, systems, and limits as you type
+        </span>
+      </div>
+
+      <!-- Starter prompts (below chat) -->
+      <p class="starters-label animate-in animate-in-delay-2">Or try a suggestion</p>
+      <div class="starters animate-in animate-in-delay-2" id="starters">
+        <div class="starter-card" onclick="useStarter(this)" data-prompt="I just hired a new employee and they need access to domestic wires and ACH payments.">
+          <div class="starter-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <div class="starter-card__text">
+            <span class="starter-card__title">New hire onboarding</span>
+            <span class="starter-card__desc">Set up system access for a new team member</span>
+          </div>
+        </div>
+        <div class="starter-card" onclick="useStarter(this)" data-prompt="I need to increase the wire transfer limit for an existing user to $25,000 per transaction.">
+          <div class="starter-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="starter-card__text">
+            <span class="starter-card__title">Increase limits</span>
+            <span class="starter-card__desc">Raise transaction or daily limits for a user</span>
+          </div>
+        </div>
+        <div class="starter-card" onclick="useStarter(this)" data-prompt="Please add international wire access for our new VP of Operations. They'll need send and receive capabilities.">
+          <div class="starter-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div class="starter-card__text">
+            <span class="starter-card__title">International access</span>
+            <span class="starter-card__desc">Enable cross-border wire or payment capabilities</span>
+          </div>
+        </div>
+        <div class="starter-card" onclick="useStarter(this)" data-prompt="Remove all entitlements for an employee who is leaving the company at end of this week.">
+          <div class="starter-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+          </div>
+          <div class="starter-card__text">
+            <span class="starter-card__title">Offboarding</span>
+            <span class="starter-card__desc">Remove or revoke access for a departing employee</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Tab -->
+    <div class="tab-panel" id="panel-form">
+      <div class="form-panel">
+        <div class="form-card animate-in">
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label" for="company-select">Company</label>
+              <select class="field-select" id="company-select">
+                <option value="">Select company...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="requestor-select">Authorized Signer</label>
+              <select class="field-select" id="requestor-select" disabled>
+                <option value="">Select signer...</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="target-select">Target User</label>
+            <select class="field-select" id="target-select" disabled>
+              <option value="">Select user to provision...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="request-text">Request Details</label>
+            <textarea class="field-textarea" id="request-text" placeholder="Describe the entitlement changes needed for this user..."></textarea>
+          </div>
+          <button class="btn btn-primary-lg" id="form-submit-btn" onclick="handleFormSubmit()" style="align-self: flex-start;">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Submit Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing state (shared) -->
     <div class="processing" id="processing">
       <div class="processing__spinner"></div>
       <span class="processing__text">Processing your request...</span>
@@ -351,21 +461,29 @@
 
 <script src="shared.js"></script>
 <script>
+// ─── Tab switching ───
+document.querySelectorAll('.submit-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.submit-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    const target = tab.dataset.tab;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + target).classList.add('active');
+  });
+});
+
+// ─── AI Tab Logic ───
 const chatInput = document.getElementById('chat-input');
 const sendBtn = document.getElementById('chat-send');
 const entitiesEl = document.getElementById('entities');
 let extractionTimeout = null;
 
-// Auto-resize textarea
 chatInput.addEventListener('input', () => {
   chatInput.style.height = 'auto';
   chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
-
-  // Toggle send button
   const hasText = chatInput.value.trim().length > 0;
   sendBtn.classList.toggle('active', hasText);
-
-  // Debounced entity extraction
   clearTimeout(extractionTimeout);
   if (hasText) {
     extractionTimeout = setTimeout(() => extractEntities(chatInput.value), 600);
@@ -374,7 +492,6 @@ chatInput.addEventListener('input', () => {
   }
 });
 
-// Enter to submit (shift+enter for newline)
 chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
@@ -382,34 +499,22 @@ chatInput.addEventListener('keydown', (e) => {
   }
 });
 
-// Simulated entity extraction from text
 function extractEntities(text) {
   const entities = [];
   const lower = text.toLowerCase();
-
-  // Detect people
   const namePatterns = /(?:hired|onboard|for|give|grant|add|remove)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g;
   let match;
   while ((match = namePatterns.exec(text)) !== null) {
     entities.push({ type: 'person', label: match[1] });
   }
-
-  // Detect systems
   if (lower.includes('wire') && !lower.includes('international')) entities.push({ type: 'system', label: 'Domestic Wire' });
   if (lower.includes('international') || lower.includes('intl')) entities.push({ type: 'system', label: 'International Wire' });
   if (lower.includes('ach')) entities.push({ type: 'system', label: 'ACH' });
   if (lower.includes('rtp') || lower.includes('real-time') || lower.includes('real time')) entities.push({ type: 'system', label: 'RTP' });
   if (lower.includes('lockbox')) entities.push({ type: 'system', label: 'Lockbox' });
-
-  // Detect limits
   const limitMatch = text.match(/\$[\d,]+/g);
-  if (limitMatch) {
-    limitMatch.forEach(l => entities.push({ type: 'limit', label: l }));
-  }
-
-  // Detect company-like words
+  if (limitMatch) limitMatch.forEach(l => entities.push({ type: 'limit', label: l }));
   if (lower.includes('company') || lower.includes('corp') || lower.includes('inc')) entities.push({ type: 'company', label: 'Company detected' });
-
   renderEntities(entities);
 }
 
@@ -420,7 +525,6 @@ function renderEntities(entities) {
     company: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>',
     limit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
   };
-
   entitiesEl.innerHTML = entities.map((e, i) => `
     <span class="entity-chip entity-chip--${e.type}" style="animation-delay: ${i * 0.1}s;">
       ${icons[e.type]}
@@ -429,7 +533,6 @@ function renderEntities(entities) {
   `).join('');
 }
 
-// Starter prompts
 function useStarter(el) {
   const prompt = el.dataset.prompt;
   chatInput.value = prompt;
@@ -437,34 +540,76 @@ function useStarter(el) {
   chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
   sendBtn.classList.add('active');
   chatInput.focus();
-
-  // Hide starters
-  document.getElementById('starters').style.display = 'none';
-
-  // Trigger entity extraction
   setTimeout(() => extractEntities(prompt), 300);
 }
 
-// Submit
 function handleSubmit() {
   const text = chatInput.value.trim();
   if (!text) return;
+  submitRequest(text);
+}
 
-  // Pick a random company/user for the prototype
-  const company = COMPANIES[Math.floor(Math.random() * COMPANIES.length)];
-  const companyUsers = USERS.filter(u => u.company_id === company.id);
-  const signers = companyUsers.filter(u => u.is_authorized_signer);
-  const requestor = signers[0] || companyUsers[0];
-  const target = companyUsers.find(u => u.id !== requestor.id) || companyUsers[0];
+// ─── Form Tab Logic ───
+const companySelect = document.getElementById('company-select');
+const requestorSelect = document.getElementById('requestor-select');
+const targetSelect = document.getElementById('target-select');
+
+COMPANIES.forEach(c => {
+  companySelect.add(new Option(c.name, c.id));
+});
+
+companySelect.addEventListener('change', () => {
+  const cid = companySelect.value;
+  requestorSelect.innerHTML = '<option value="">Select signer...</option>';
+  targetSelect.innerHTML = '<option value="">Select user to provision...</option>';
+  requestorSelect.disabled = !cid;
+  targetSelect.disabled = !cid;
+  if (!cid) return;
+  const users = USERS.filter(u => u.company_id === cid);
+  users.filter(u => u.is_authorized_signer).forEach(u => {
+    requestorSelect.add(new Option(u.name + ' (' + u.role + ')', u.id));
+  });
+  users.forEach(u => {
+    targetSelect.add(new Option(u.name + ' (' + u.role + ')', u.id));
+  });
+});
+
+function handleFormSubmit() {
+  const text = document.getElementById('request-text').value.trim();
+  const companyId = companySelect.value;
+  const requestorId = requestorSelect.value;
+  const targetId = targetSelect.value;
+  if (!text || !companyId || !requestorId || !targetId) {
+    alert('Please fill in all fields.');
+    return;
+  }
+  const company = COMPANIES.find(c => c.id === companyId);
+  const requestor = USERS.find(u => u.id === requestorId);
+  const target = USERS.find(u => u.id === targetId);
+  submitRequest(text, { company, requestor, target });
+}
+
+// ─── Shared submit ───
+function submitRequest(text, explicit) {
+  let company, requestor, target;
+  if (explicit) {
+    company = explicit.company;
+    requestor = explicit.requestor;
+    target = explicit.target;
+  } else {
+    company = COMPANIES[Math.floor(Math.random() * COMPANIES.length)];
+    const companyUsers = USERS.filter(u => u.company_id === company.id);
+    const signers = companyUsers.filter(u => u.is_authorized_signer);
+    requestor = signers[0] || companyUsers[0];
+    target = companyUsers.find(u => u.id !== requestor.id) || companyUsers[0];
+  }
 
   // Show processing
-  document.getElementById('chat-area').style.display = 'none';
-  document.getElementById('starters').style.display = 'none';
-  document.querySelector('.submit-top').style.display = 'none';
-  const proc = document.getElementById('processing');
-  proc.classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('.submit-tabs').style.display = 'none';
+  document.querySelector('.submit-header').style.display = 'none';
+  document.getElementById('processing').classList.add('active');
 
-  // Save to localStorage
   const requests = JSON.parse(localStorage.getItem('aie_requests') || '[]');
   const newReq = {
     id: 'req-' + Date.now(),
@@ -483,7 +628,6 @@ function handleSubmit() {
   localStorage.setItem('aie_requests', JSON.stringify(requests));
   simulatePipeline(newReq.id);
 
-  // Redirect after a brief "processing" moment
   setTimeout(() => {
     window.location.href = 'dashboard.html';
   }, 2000);
