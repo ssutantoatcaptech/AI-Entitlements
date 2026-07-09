@@ -67,38 +67,49 @@
 
   /* ─── AI TAB ─── */
 
+  .ai-container {
+    width: 100%;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-32);
+    margin-bottom: var(--sp-64);
+  }
+
   /* Chat input area */
   .chat-area {
     width: 100%;
-    max-width: 720px;
     display: flex;
     flex-direction: column;
     gap: var(--sp-16);
-    margin-bottom: var(--sp-32);
   }
   .chat-input-wrapper {
     position: relative;
-    background: var(--color-white);
-    border: 2px solid var(--color-border);
-    border-radius: 16px;
+    background: var(--color-grey-50);
+    border: 2px solid var(--color-grey-200);
+    border-radius: 12px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     overflow: hidden;
   }
   .chat-input-wrapper:focus-within {
     border-color: var(--color-brand);
     box-shadow: 0 0 0 4px var(--color-brand-ring);
+    background: var(--color-white);
   }
   .chat-input {
     width: 100%;
-    padding: 20px 24px;
-    padding-right: 80px;
+    padding: 16px 20px;
+    padding-right: 64px;
     font-family: var(--font);
-    font-size: 17px;
+    font-size: 15px;
     color: var(--text-primary);
     border: none;
     background: transparent;
     resize: none;
-    min-height: 64px;
+    min-height: 56px;
     max-height: 180px;
     line-height: 1.6;
     outline: none;
@@ -106,11 +117,11 @@
   .chat-input::placeholder { color: var(--text-tertiary); }
   .chat-send {
     position: absolute;
-    bottom: 14px;
-    right: 14px;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+    bottom: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     background: var(--color-brand);
     color: var(--text-inverse);
     border: none;
@@ -119,7 +130,7 @@
     align-items: center;
     justify-content: center;
     transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
-    opacity: 0.4;
+    opacity: 0.5;
   }
   .chat-send.active { opacity: 1; }
   .chat-send.active:hover { background: var(--color-brand-hover); transform: scale(1.05); }
@@ -173,60 +184,55 @@
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--text-tertiary);
-    margin-bottom: var(--sp-16);
-    width: 100%;
   }
   .starters {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    padding-bottom: var(--sp-64);
+    gap: 12px;
   }
   .starter-card {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 20px 22px;
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 16px;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--color-grey-50);
+    border: 1px solid var(--color-grey-200);
+    border-radius: 12px;
     cursor: pointer;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    transition: border-color 0.2s ease, background 0.2s ease;
     text-align: left;
   }
   .starter-card:hover {
     border-color: var(--color-brand);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
-    transform: translateY(-4px);
+    background: var(--color-brand-light);
   }
   .starter-card__icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: rgba(0, 94, 184, 0.06);
+    background: rgba(0, 94, 184, 0.08);
     color: var(--color-brand);
   }
-  .starter-card__icon svg { width: 20px; height: 20px; }
+  .starter-card__icon svg { width: 18px; height: 18px; }
   .starter-card__text {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
   }
   .starter-card__title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
-    letter-spacing: -0.01em;
   }
   .starter-card__desc {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text-tertiary);
-    line-height: 1.5;
+    line-height: 1.4;
   }
 
   /* ─── FORM TAB ─── */
@@ -343,58 +349,62 @@
 
     <!-- AI Tab -->
     <div class="tab-panel active" id="panel-ai">
-      <!-- Chat input (above prompts) -->
-      <div class="chat-area animate-in animate-in-delay-1" id="chat-area">
-        <div class="chat-input-wrapper">
-          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Describe what you need — e.g. &quot;I just hired Nathan. He needs access to domestic wires and ACH. Wire limit $15,000.&quot;" aria-label="Describe your entitlement request"></textarea>
-          <button class="chat-send" id="chat-send" onclick="handleSubmit()" aria-label="Send request">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          </button>
+      <div class="ai-container animate-in animate-in-delay-1">
+        <!-- Chat input -->
+        <div class="chat-area" id="chat-area">
+          <div class="chat-input-wrapper">
+            <textarea class="chat-input" id="chat-input" rows="1" placeholder="Describe what you need — e.g. &quot;I just hired Nathan. He needs domestic wires and ACH. Wire limit $15,000.&quot;" aria-label="Describe your entitlement request"></textarea>
+            <button class="chat-send" id="chat-send" onclick="handleSubmit()" aria-label="Send request">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="entities" id="entities"></div>
+          <span class="chat-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            AI will detect people, systems, and limits as you type
+          </span>
         </div>
-        <div class="entities" id="entities"></div>
-        <span class="chat-hint">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          AI will detect people, systems, and limits as you type
-        </span>
-      </div>
 
-      <!-- Starter prompts (below chat) -->
-      <p class="starters-label animate-in animate-in-delay-2">Or try a suggestion</p>
-      <div class="starters animate-in animate-in-delay-2" id="starters">
-        <div class="starter-card" onclick="useStarter(this)" data-prompt="I just hired a new employee and they need access to domestic wires and ACH payments.">
-          <div class="starter-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          </div>
-          <div class="starter-card__text">
-            <span class="starter-card__title">New hire onboarding</span>
-            <span class="starter-card__desc">Set up system access for a new team member</span>
-          </div>
-        </div>
-        <div class="starter-card" onclick="useStarter(this)" data-prompt="I need to increase the wire transfer limit for an existing user to $25,000 per transaction.">
-          <div class="starter-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-          </div>
-          <div class="starter-card__text">
-            <span class="starter-card__title">Increase limits</span>
-            <span class="starter-card__desc">Raise transaction or daily limits for a user</span>
-          </div>
-        </div>
-        <div class="starter-card" onclick="useStarter(this)" data-prompt="Please add international wire access for our new VP of Operations. They'll need send and receive capabilities.">
-          <div class="starter-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <div class="starter-card__text">
-            <span class="starter-card__title">International access</span>
-            <span class="starter-card__desc">Enable cross-border wire or payment capabilities</span>
-          </div>
-        </div>
-        <div class="starter-card" onclick="useStarter(this)" data-prompt="Remove all entitlements for an employee who is leaving the company at end of this week.">
-          <div class="starter-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
-          </div>
-          <div class="starter-card__text">
-            <span class="starter-card__title">Offboarding</span>
-            <span class="starter-card__desc">Remove or revoke access for a departing employee</span>
+        <!-- Starter prompts -->
+        <div>
+          <p class="starters-label">Or try a suggestion</p>
+          <div class="starters" id="starters" style="margin-top: 12px;">
+            <div class="starter-card" onclick="useStarter(this)" data-prompt="I just hired a new employee and they need access to domestic wires and ACH payments.">
+              <div class="starter-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              </div>
+              <div class="starter-card__text">
+                <span class="starter-card__title">New hire onboarding</span>
+                <span class="starter-card__desc">Set up system access for a new team member</span>
+              </div>
+            </div>
+            <div class="starter-card" onclick="useStarter(this)" data-prompt="I need to increase the wire transfer limit for an existing user to $25,000 per transaction.">
+              <div class="starter-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+              <div class="starter-card__text">
+                <span class="starter-card__title">Increase limits</span>
+                <span class="starter-card__desc">Raise transaction or daily limits for a user</span>
+              </div>
+            </div>
+            <div class="starter-card" onclick="useStarter(this)" data-prompt="Please add international wire access for our new VP of Operations. They'll need send and receive capabilities.">
+              <div class="starter-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div class="starter-card__text">
+                <span class="starter-card__title">International access</span>
+                <span class="starter-card__desc">Enable cross-border wire or payment capabilities</span>
+              </div>
+            </div>
+            <div class="starter-card" onclick="useStarter(this)" data-prompt="Remove all entitlements for an employee who is leaving the company at end of this week.">
+              <div class="starter-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+              </div>
+              <div class="starter-card__text">
+                <span class="starter-card__title">Offboarding</span>
+                <span class="starter-card__desc">Remove or revoke access for a departing employee</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
