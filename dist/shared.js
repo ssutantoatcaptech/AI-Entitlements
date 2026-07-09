@@ -42,10 +42,14 @@ function applyRole() {
   const roleLabel = document.querySelector('.user-profile__role');
   if (roleLabel) roleLabel.textContent = ROLE_LABELS[role] || 'Admin';
   // Update nav links to carry role param
-  document.querySelectorAll('a[href$=".html"]').forEach(a => {
-    const href = new URL(a.href, window.location.origin);
-    href.searchParams.set('role', role);
-    a.href = href.pathname + href.search;
+  document.querySelectorAll('a[href]').forEach(a => {
+    const raw = a.getAttribute('href');
+    if (!raw || !raw.includes('.html')) return;
+    try {
+      const url = new URL(raw, window.location.origin);
+      url.searchParams.set('role', role);
+      a.setAttribute('href', url.pathname + url.search);
+    } catch(e) {}
   });
   // Fire custom event for page-specific handlers
   document.dispatchEvent(new CustomEvent('roleChanged', { detail: { role } }));
@@ -101,6 +105,18 @@ function toggleSidebar() {
       window.history.replaceState({}, '', url);
     }
   }, 0);
+  // Intercept all link clicks to ensure role persists (covers dynamic links)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (!href || !href.includes('.html')) return;
+    try {
+      const url = new URL(href, window.location.origin);
+      url.searchParams.set('role', getRole());
+      a.setAttribute('href', url.pathname + url.search);
+    } catch(e) {}
+  });
 })();
 
 const COMPANIES = [
