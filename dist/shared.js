@@ -21,6 +21,9 @@ function getRole() {
 function setRole(role) {
   localStorage.setItem('aie_role', role);
   applyRole();
+  const url = new URL(window.location);
+  url.searchParams.set('role', role);
+  window.history.replaceState({}, '', url);
 }
 function applyRole() {
   const role = getRole();
@@ -38,6 +41,12 @@ function applyRole() {
   // Update profile role label
   const roleLabel = document.querySelector('.user-profile__role');
   if (roleLabel) roleLabel.textContent = ROLE_LABELS[role] || 'Admin';
+  // Update nav links to carry role param
+  document.querySelectorAll('a[href$=".html"]').forEach(a => {
+    const href = new URL(a.href, window.location.origin);
+    href.searchParams.set('role', role);
+    a.href = href.pathname + href.search;
+  });
   // Fire custom event for page-specific handlers
   document.dispatchEvent(new CustomEvent('roleChanged', { detail: { role } }));
 }
@@ -83,7 +92,15 @@ function toggleSidebar() {
     localStorage.setItem('aie_role', urlRole);
   }
   setTimeout(updateToggleIcon, 0);
-  setTimeout(applyRole, 0);
+  setTimeout(() => {
+    applyRole();
+    const currentRole = getRole();
+    const url = new URL(window.location);
+    if (url.searchParams.get('role') !== currentRole) {
+      url.searchParams.set('role', currentRole);
+      window.history.replaceState({}, '', url);
+    }
+  }, 0);
 })();
 
 const COMPANIES = [
