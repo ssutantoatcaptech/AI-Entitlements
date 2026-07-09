@@ -8,6 +8,19 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ─── Page Transitions ─── */
+.app-content {
+  animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.navigating .app-content {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
 :root {
   /* Brand */
   --color-brand: #005eb8;

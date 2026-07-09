@@ -105,7 +105,7 @@ function toggleSidebar() {
       window.history.replaceState({}, '', url);
     }
   }, 0);
-  // Intercept all link clicks to ensure role persists (covers dynamic links)
+  // Intercept all link clicks to ensure role persists + smooth transition
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a) return;
@@ -114,8 +114,11 @@ function toggleSidebar() {
     try {
       const url = new URL(href, window.location.origin);
       url.searchParams.set('role', getRole());
-      a.setAttribute('href', url.pathname + url.search);
-    } catch(e) {}
+      const dest = url.pathname + url.search;
+      e.preventDefault();
+      document.body.classList.add('navigating');
+      setTimeout(() => { window.location.href = dest; }, 120);
+    } catch(err) {}
   });
 })();
 
