@@ -10,8 +10,8 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
     padding: var(--sp-48) 48px;
+    gap: var(--sp-32);
     max-width: 1024px;
     margin: 0 auto;
     width: 100%;
@@ -19,11 +19,9 @@
 
   /* Header */
   .submit-header {
-    width: 100%;
     display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-    margin-bottom: var(--sp-24);
+    align-items: center;
+    justify-content: space-between;
   }
   .submit-header h1 {
     font-size: 28px;
@@ -31,31 +29,24 @@
     color: var(--text-primary);
     letter-spacing: -0.02em;
   }
-  .submit-header p {
-    font-size: 16px;
-    color: var(--text-secondary);
-    line-height: 1.7;
-  }
 
-  /* Tabs */
+  /* Tabs — matches dashboard .tab-bar / .tab-btn */
   .submit-tabs {
-    width: 100%;
     display: flex;
     gap: 0;
     border-bottom: 1px solid var(--color-border);
-    margin-bottom: var(--sp-32);
   }
   .submit-tab {
     padding: var(--sp-12) var(--sp-20);
     font-family: var(--font);
-    font-size: 14px;
+    font-size: var(--text-small);
     font-weight: 500;
     color: var(--text-tertiary);
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition: color var(--transition), border-color var(--transition);
     position: relative;
     bottom: -1px;
     display: flex;
@@ -72,14 +63,14 @@
 
   /* Tab panels */
   .tab-panel { display: none; width: 100%; }
-  .tab-panel.active { display: flex; flex-direction: column; align-items: center; }
+  .tab-panel.active { display: flex; flex-direction: column; }
 
   /* ─── AI TAB ─── */
 
   /* Chat input area */
   .chat-area {
     width: 100%;
-    max-width: 680px;
+    max-width: 720px;
     display: flex;
     flex-direction: column;
     gap: var(--sp-16);
@@ -184,11 +175,9 @@
     color: var(--text-tertiary);
     margin-bottom: var(--sp-16);
     width: 100%;
-    max-width: 680px;
   }
   .starters {
     width: 100%;
-    max-width: 680px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
@@ -243,7 +232,7 @@
   /* ─── FORM TAB ─── */
   .form-panel {
     width: 100%;
-    max-width: 680px;
+    max-width: 720px;
   }
   .form-card {
     background: var(--color-white);
@@ -265,10 +254,9 @@
   .processing {
     display: none;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--sp-16);
-    padding: var(--sp-48);
-    text-align: center;
+    padding: var(--sp-48) 0;
     width: 100%;
   }
   .processing.active { display: flex; }
@@ -300,6 +288,7 @@
     .starters { grid-template-columns: 1fr; }
     .chat-input { font-size: 16px; padding: 16px 20px; padding-right: 70px; }
     .form-row { grid-template-columns: 1fr; }
+    .submit-header { flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
@@ -338,7 +327,6 @@
     <!-- Page header -->
     <div class="submit-header animate-in">
       <h1>New Request</h1>
-      <p>Submit an entitlement change using AI or the traditional form.</p>
     </div>
 
     <!-- Tabs -->
