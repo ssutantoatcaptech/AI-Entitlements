@@ -236,25 +236,58 @@
   }
 
   /* ─── FORM TAB ─── */
-  .form-panel {
+  .form-container {
     width: 100%;
-    max-width: 720px;
-  }
-  .form-card {
     background: var(--color-white);
     border: 1px solid var(--color-border);
     border-radius: 16px;
-    padding: 36px 32px;
+    padding: 32px;
     display: flex;
     flex-direction: column;
-    gap: var(--sp-24);
+    gap: var(--sp-32);
     margin-bottom: var(--sp-64);
+  }
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-20);
+  }
+  .form-section__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: var(--sp-12);
+    border-bottom: 1px solid var(--color-grey-100);
+  }
+  .form-section__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .form-section__desc {
+    font-size: 13px;
+    color: var(--text-tertiary);
   }
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--sp-16);
   }
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--sp-16);
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .form-footer__hint {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .form-footer__hint svg { width: 14px; height: 14px; }
 
   /* Processing state */
   .processing {
@@ -412,8 +445,13 @@
 
     <!-- Form Tab -->
     <div class="tab-panel" id="panel-form">
-      <div class="form-panel">
-        <div class="form-card animate-in">
+      <div class="form-container animate-in animate-in-delay-1">
+        <!-- Identity section -->
+        <div class="form-section">
+          <div class="form-section__header">
+            <span class="form-section__title">Identity & Authorization</span>
+            <span class="form-section__desc">Select the company and authorized signer for this request</span>
+          </div>
           <div class="form-row">
             <div class="field">
               <label class="field-label" for="company-select">Company</label>
@@ -428,17 +466,39 @@
               </select>
             </div>
           </div>
+        </div>
+
+        <!-- Target section -->
+        <div class="form-section">
+          <div class="form-section__header">
+            <span class="form-section__title">Target User</span>
+            <span class="form-section__desc">Who should receive the entitlement changes?</span>
+          </div>
           <div class="field">
-            <label class="field-label" for="target-select">Target User</label>
             <select class="field-select" id="target-select" disabled>
               <option value="">Select user to provision...</option>
             </select>
           </div>
-          <div class="field">
-            <label class="field-label" for="request-text">Request Details</label>
-            <textarea class="field-textarea" id="request-text" placeholder="Describe the entitlement changes needed for this user..."></textarea>
+        </div>
+
+        <!-- Request details section -->
+        <div class="form-section">
+          <div class="form-section__header">
+            <span class="form-section__title">Request Details</span>
+            <span class="form-section__desc">Describe the systems, access levels, and limits to configure</span>
           </div>
-          <button class="btn btn-primary-lg" id="form-submit-btn" onclick="handleFormSubmit()" style="align-self: flex-start;">
+          <div class="field">
+            <textarea class="field-textarea" id="request-text" placeholder="e.g. Grant domestic wire access with $15,000 per-transaction limit. Enable ACH credit and debit origination."></textarea>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="form-footer">
+          <span class="form-footer__hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            All fields are required
+          </span>
+          <button class="btn btn-primary" id="form-submit-btn" onclick="handleFormSubmit()">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             Submit Request
           </button>
