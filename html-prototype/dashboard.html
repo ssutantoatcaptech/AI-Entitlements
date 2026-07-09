@@ -382,10 +382,16 @@
   <main id="main-content" class="requests-main" aria-live="polite">
     <div class="requests-header">
       <h1>Requests</h1>
-      <a href="submit.html" class="btn btn-primary">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Request
-      </a>
+      <div style="display:flex; align-items:center; gap:var(--sp-8);">
+        <button class="btn btn-ghost" onclick="resetRequests()" title="Reset demo data">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Reset
+        </button>
+        <a href="submit.html" class="btn btn-primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Request
+        </a>
+      </div>
     </div>
 
     <div class="tab-bar" role="tablist">
@@ -579,6 +585,30 @@ document.getElementById('search-input').addEventListener('input', (e) => {
   searchQuery = e.target.value.trim();
   render();
 });
+
+// Reset demo data — seeds one sample request
+function resetRequests() {
+  const company = COMPANIES[0];
+  const users = USERS.filter(u => u.company_id === company.id);
+  const signer = users.find(u => u.is_authorized_signer) || users[0];
+  const target = users.find(u => u.id !== signer.id) || users[0];
+  const seed = {
+    id: 'req-' + Date.now(),
+    company_id: company.id,
+    company_name: company.name,
+    requestor_id: signer.id,
+    requestor_name: signer.name,
+    target_user_id: target.id,
+    target_name: target.name,
+    request_text: 'New hire needs access to domestic wires and ACH. Wire limit should be $15,000 per transaction.',
+    status: 'awaiting_approval',
+    identified_systems: ['sys-domestic-wire', 'sys-ach'],
+    created_at: new Date().toISOString(),
+  };
+  localStorage.setItem('aie_requests', JSON.stringify([seed]));
+  localStorage.removeItem('aie_timers');
+  render();
+}
 
 render();
 setInterval(render, 2000);
