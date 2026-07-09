@@ -15,6 +15,7 @@
     max-width: 1200px;
     margin: 0 auto;
     width: 100%;
+    box-sizing: border-box;
   }
 
   /* ─── AI Daily Digest ─── */
@@ -82,7 +83,7 @@
     color: white; padding: 3px 8px; border-radius: 4px;
   }
   .compliance-flag {
-    display: flex; align-items: flex-start; gap: var(--sp-16);
+    display: flex; align-items: center; gap: var(--sp-16);
     padding: var(--sp-14) var(--sp-16);
     border-radius: 10px;
     margin-bottom: var(--sp-10);
@@ -201,24 +202,25 @@
     text-align: left;
     font-size: 11px; font-weight: 600; text-transform: uppercase;
     letter-spacing: 0.05em; color: var(--text-tertiary);
-    padding: 0 var(--sp-12) var(--sp-12);
+    padding: var(--sp-12) var(--sp-12) var(--sp-12);
     border-bottom: 1px solid var(--color-grey-200);
   }
   .audit-table td {
     padding: var(--sp-12);
     border-bottom: 1px solid var(--color-grey-100);
-    vertical-align: middle;
+    vertical-align: top;
   }
   .audit-table tr:last-child td { border-bottom: none; }
-  .audit-table__time { font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .audit-table__actor { font-weight: 600; color: var(--text-primary); }
-  .audit-table__action { color: var(--text-secondary); }
-  .audit-table__target { font-weight: 500; color: var(--text-primary); }
+  .audit-table__time { font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; width: 80px; }
+  .audit-table__actor { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+  .audit-table__action { color: var(--text-secondary); max-width: 320px; }
+  .audit-table__target { font-weight: 500; color: var(--text-primary); display: block; margin-bottom: 3px; }
   .audit-table__system {
     padding: 3px 8px; border-radius: 4px;
     font-size: 11px; font-weight: 500;
     background: var(--color-grey-100); color: var(--text-secondary);
     display: inline-block;
+    margin-top: 2px;
   }
   .audit-table__risk {
     display: inline-flex; align-items: center; gap: 4px;
@@ -433,56 +435,56 @@
             <td class="audit-table__time">10:02 AM</td>
             <td class="audit-table__actor">System (Auto)</td>
             <td class="audit-table__action">Provisioned wire transfer access</td>
-            <td><span class="audit-table__target">Jenna Dorsey</span><br><span class="audit-table__system">Domestic Wire</span></td>
+            <td><span class="audit-table__target">Jenna Dorsey</span><span class="audit-table__system">Domestic Wire</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">09:47 AM</td>
             <td class="audit-table__actor">Nathan Jewell</td>
             <td class="audit-table__action">Approved bulk limit increase ($500K → $2M)</td>
-            <td><span class="audit-table__target">Steve Sutanto</span><br><span class="audit-table__system">Domestic Wire</span></td>
+            <td><span class="audit-table__target">Steve Sutanto</span><span class="audit-table__system">Domestic Wire</span></td>
             <td><span class="audit-table__risk audit-table__risk--medium"><span class="audit-table__risk-dot"></span>Medium</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">09:31 AM</td>
             <td class="audit-table__actor">System (Auto)</td>
             <td class="audit-table__action">IDV passed — signer verified</td>
-            <td><span class="audit-table__target">Emerson Clarke</span><br><span class="audit-table__system">Plaid IDV</span></td>
+            <td><span class="audit-table__target">Emerson Clarke</span><span class="audit-table__system">Plaid IDV</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">09:14 AM</td>
             <td class="audit-table__actor">Peyton Green</td>
             <td class="audit-table__action">Submitted ACH access request</td>
-            <td><span class="audit-table__target">Sarah Mitchell</span><br><span class="audit-table__system">ACH</span></td>
+            <td><span class="audit-table__target">Sarah Mitchell</span><span class="audit-table__system">ACH</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">08:56 AM</td>
             <td class="audit-table__actor">System (Auto)</td>
             <td class="audit-table__action">Revoked RTP access — account closure</td>
-            <td><span class="audit-table__target">Former Employee</span><br><span class="audit-table__system">RTP</span></td>
+            <td><span class="audit-table__target">Former Employee</span><span class="audit-table__system">RTP</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">08:22 AM</td>
             <td class="audit-table__actor">Anna Lam</td>
             <td class="audit-table__action">Modified cash management limits ($100K → $250K)</td>
-            <td><span class="audit-table__target">Peyton Green</span><br><span class="audit-table__system">Cash Mgmt</span></td>
+            <td><span class="audit-table__target">Peyton Green</span><span class="audit-table__system">Cash Mgmt</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">07:45 AM</td>
             <td class="audit-table__actor">System (Auto)</td>
             <td class="audit-table__action">Provisioned lockbox access</td>
-            <td><span class="audit-table__target">Scott Park</span><br><span class="audit-table__system">Lockbox</span></td>
+            <td><span class="audit-table__target">Scott Park</span><span class="audit-table__system">Lockbox</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
           <tr>
             <td class="audit-table__time">06:12 AM</td>
             <td class="audit-table__actor">System (Scheduled)</td>
             <td class="audit-table__action">Quarterly access review — 12 entitlements reconfirmed</td>
-            <td><span class="audit-table__target">Ford Motor Co.</span><br><span class="audit-table__system">All Systems</span></td>
+            <td><span class="audit-table__target">Ford Motor Co.</span><span class="audit-table__system">All Systems</span></td>
             <td><span class="audit-table__risk audit-table__risk--low"><span class="audit-table__risk-dot"></span>Low</span></td>
           </tr>
         </tbody>
