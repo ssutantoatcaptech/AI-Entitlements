@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entitle. — Activity</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .activity-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-48) 48px;
+    gap: var(--sp-32);
+    max-width: 1024px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Page header */
+  .activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-16);
+  }
+  .activity-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+    flex-wrap: wrap;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+  }
+  .search-box__icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+  }
+  .search-box__input {
+    width: 100%;
+    padding: var(--sp-8) var(--sp-12) var(--sp-8) 36px;
+    font-family: var(--font);
+    font-size: var(--text-small);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-box__input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-ring);
+  }
+  .search-box__input::placeholder { color: var(--text-tertiary); }
+
+  .filter-chips {
+    display: flex;
+    gap: var(--sp-4);
+  }
+  .filter-chip {
+    padding: 5px 12px;
+    font-family: var(--font);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-white);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .filter-chip:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+  }
+  .filter-chip.active {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--text-inverse);
+  }
+
+  .results-count {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+
+  /* Card Stack */
+  .activity-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    width: 100%;
+  }
+
+  /* Activity Card */
+  .activity-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .activity-card:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+
+  /* Status accent bar */
+  .activity-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--color-grey-200));
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .activity-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-12);
+  }
+  .activity-card__user {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .activity-card__name {
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .activity-card__meta {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+
+  .activity-card__request {
+    font-size: var(--text-small);
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: var(--sp-12) var(--sp-16);
+    background: var(--color-grey-50);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--color-brand-light);
+  }
+  .activity-card__request::before { content: '\201C'; color: var(--color-brand); font-weight: 600; }
+  .activity-card__request::after { content: '\201D'; color: var(--color-brand); font-weight: 600; }
+
+  /* Progress row */
+  .activity-card__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+  }
+  .progress-mini {
+    flex: 1;
+    height: 4px;
+    background: var(--color-grey-200);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-mini__fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-mini__pct {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-tertiary);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Details row */
+  .activity-card__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-8) var(--sp-16);
+    padding-top: var(--sp-8);
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .detail-item__label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary);
+  }
+  .detail-item__value {
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Systems tags */
+  .activity-card__systems {
+    display: flex;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+  }
+  .sys-tag {
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--color-grey-100);
+    color: var(--text-secondary);
+  }
+
+  /* Card footer with action */
+  .activity-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+  .card-time {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+  .card-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-4);
+    font-family: var(--font);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-brand);
+    text-decoration: none;
+    padding: var(--sp-4) var(--sp-8);
+    border-radius: var(--radius-xs);
+    transition: background var(--transition);
+  }
+  .card-action:hover {
+    background: var(--color-brand-light);
+  }
+  .card-action svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--sp-64) var(--sp-32);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+  }
+  .empty-state svg {
+    width: 40px;
+    height: 40px;
+    color: var(--color-grey-300);
+    margin-bottom: var(--sp-12);
+  }
+  .empty-state p {
+    font-size: var(--text-small);
+    color: var(--text-tertiary);
+    margin-bottom: var(--sp-16);
+  }
+
+  @media (max-width: 768px) {
+    .activity-main { padding: var(--sp-32) var(--sp-16); }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .search-box { max-width: 100%; }
+    .activity-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
+        <span class="logo-sub">AI Entitlements Engine</span>
+      </a>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="app-nav">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="submit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">Submit</span>
+      </a>
+      <a href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Requests</span>
+      </a>
+      <a href="activity.html" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">Activity</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-content">
+  <main id="main-content" class="activity-main">
+    <div class="activity-header">
+      <h1>Activity</h1>
+      <a href="submit.html" class="btn btn-primary">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Request
+      </a>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-box__input" id="search-input" placeholder="Search requests..." aria-label="Search requests">
+      </div>
+      <div class="filter-chips" id="filter-chips">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="in-progress">In Progress</button>
+        <button class="filter-chip" data-filter="awaiting">Awaiting</button>
+        <button class="filter-chip" data-filter="complete">Complete</button>
+        <button class="filter-chip" data-filter="failed">Rejected</button>
+      </div>
+      <span class="results-count" id="results-count">0 requests</span>
+    </div>
+
+    <div class="activity-grid" id="activity-grid"></div>
+  </main>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let currentFilter = 'all';
+let searchQuery = '';
+
+function getUserRole(userId) {
+  const user = USERS.find(u => u.id === userId);
+  return user ? user.role : '';
+}
+
+function getSystemShortNames(systems) {
+  const map = {
+    'sys-domestic-wire': 'Wire',
+    'sys-international-wire': 'Intl Wire',
+    'sys-ach': 'ACH',
+    'sys-lockbox': 'Lockbox',
+    'sys-rtp': 'RTP',
+    'sys-cash-mgmt': 'Cash Mgmt',
+  };
+  return (systems || []).map(s => map[s] || s);
+}
+
+function getAccentColor(status) {
+  const map = {
+    submitted: 'var(--color-grey-300)',
+    idv_in_progress: 'var(--color-brand)',
+    orchestrating: 'var(--color-brand)',
+    agents_working: 'var(--color-brand)',
+    awaiting_approval: 'var(--color-warning)',
+    provisioned: 'var(--color-success)',
+    rejected: 'var(--color-danger)',
+  };
+  return map[status] || 'var(--color-grey-300)';
+}
+
+function matchesFilter(req) {
+  if (currentFilter === 'all') return true;
+  return getStatusClass(req.status) === currentFilter;
+}
+
+function matchesSearch(req) {
+  if (!searchQuery) return true;
+  const q = searchQuery.toLowerCase();
+  return (
+    req.target_name.toLowerCase().includes(q) ||
+    req.request_text.toLowerCase().includes(q) ||
+    req.company_name.toLowerCase().includes(q) ||
+    req.requestor_name.toLowerCase().includes(q)
+  );
+}
+
+function renderCards() {
+  advanceTimers();
+
+  const requests = JSON.parse(localStorage.getItem('aie_requests') || '[]');
+  const filtered = requests.filter(r => matchesFilter(r) && matchesSearch(r));
+  const sorted = [...filtered].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const grid = document.getElementById('activity-grid');
+  document.getElementById('results-count').textContent = `${sorted.length} request${sorted.length !== 1 ? 's' : ''}`;
+
+  if (sorted.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p>${requests.length === 0 ? 'No requests yet. Submit one to get started.' : 'No results match your filters.'}</p>
+        ${requests.length === 0 ? '<a href="submit.html" class="btn btn-primary">Submit a Request</a>' : ''}
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = sorted.map((req, idx) => {
+    const pct = getProgressPercent(req.status);
+    const progressColor = getAccentColor(req.status);
+    const systemTags = getSystemShortNames(req.identified_systems);
+    const dateStr = new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = timeAgo(req.created_at);
+    const isAwaiting = req.status === 'awaiting_approval';
+
+    return `
+      <article class="activity-card animate-in" style="--card-accent: ${progressColor}; animation-delay: ${idx * 0.04}s;">
+        <div class="activity-card__top">
+          <div class="activity-card__user">
+            <span class="activity-card__name">${req.target_name}</span>
+            <span class="activity-card__meta">${getUserRole(req.target_user_id)} · ${req.company_name}</span>
+          </div>
+          <span class="badge badge-${getStatusClass(req.status)}">${formatStatus(req.status)}</span>
+        </div>
+
+        <div class="activity-card__request">${req.request_text}</div>
+
+        <div class="activity-card__progress">
+          <div class="progress-mini">
+            <div class="progress-mini__fill" style="width: ${pct}%; background: ${progressColor};"></div>
+          </div>
+          <span class="progress-mini__pct">${pct}%</span>
+        </div>
+
+        <div class="activity-card__details">
+          <div class="detail-item">
+            <span class="detail-item__label">Requested by</span>
+            <span class="detail-item__value">${req.requestor_name}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item__label">Date</span>
+            <span class="detail-item__value">${dateStr}</span>
+          </div>
+          ${systemTags.length > 0 ? `
+          <div class="detail-item">
+            <span class="detail-item__label">Systems</span>
+            <div class="activity-card__systems">
+              ${systemTags.map(s => `<span class="sys-tag">${s}</span>`).join('')}
+            </div>
+          </div>
+          ` : ''}
+        </div>
+
+        <div class="activity-card__footer">
+          <span class="card-time">${timeStr}</span>
+          ${isAwaiting ? `
+            <a href="approve.html?id=${req.id}" class="card-action">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Review
+            </a>
+          ` : `
+            <a href="dashboard.html" class="card-action">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              View
+            </a>
+          `}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+// Filter chips
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    renderCards();
+  });
+});
+
+// Search
+document.getElementById('search-input').addEventListener('input', (e) => {
+  searchQuery = e.target.value.trim();
+  renderCards();
+});
+
+renderCards();
+setInterval(renderCards, 3000);
+</script>
+</body>
+</html>

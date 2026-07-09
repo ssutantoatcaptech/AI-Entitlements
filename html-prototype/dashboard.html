@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entitle. — Requests</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .requests-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-48) 48px;
+    gap: var(--sp-32);
+    max-width: 1024px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Header */
+  .requests-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .requests-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .tab-btn {
+    padding: var(--sp-12) var(--sp-20);
+    font-family: var(--font);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-tertiary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition);
+    position: relative;
+    bottom: -1px;
+  }
+  .tab-btn:hover {
+    color: var(--text-primary);
+  }
+  .tab-btn.active {
+    color: var(--color-brand);
+    border-bottom-color: var(--color-brand);
+    font-weight: 600;
+  }
+  .tab-btn__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+    background: var(--color-grey-100);
+    color: var(--text-tertiary);
+  }
+  .tab-btn.active .tab-btn__count {
+    background: var(--color-brand-light);
+    color: var(--color-brand);
+  }
+
+  /* Attention Banner */
+  .attention-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-16) var(--sp-24);
+    border-radius: var(--radius);
+    border: 1px solid;
+    animation: fadeInUp 0.3s ease;
+  }
+  .attention-banner--action {
+    background: #fef8e7;
+    border-color: #edc841;
+  }
+  .attention-banner__content {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+  }
+  .attention-banner__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #92600a;
+  }
+  .attention-banner__text {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: #6b4c09;
+  }
+
+  /* Search (history tab) */
+  .search-bar {
+    position: relative;
+  }
+  .search-bar__icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+  }
+  .search-bar__input {
+    width: 100%;
+    padding: var(--sp-12) var(--sp-16) var(--sp-12) 38px;
+    font-family: var(--font);
+    font-size: var(--text-small);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-bar__input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-ring);
+  }
+  .search-bar__input::placeholder { color: var(--text-tertiary); }
+
+  /* Card list */
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-12);
+  }
+
+  /* Request Card */
+  .req-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .req-card:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.04);
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+  .req-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--card-accent, var(--color-grey-200));
+  }
+
+  .req-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-12);
+  }
+  .req-card__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .req-card__name {
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .req-card__meta {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+
+  .req-card__request {
+    font-size: var(--text-small);
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .req-card__request::before { content: '\201C'; color: var(--color-brand); font-weight: 600; }
+  .req-card__request::after { content: '\201D'; color: var(--color-brand); font-weight: 600; }
+
+  .req-card__context {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-8);
+    padding: var(--sp-8) var(--sp-12);
+    background: var(--color-grey-50);
+    border-radius: var(--radius-xs);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
+  .req-card__context svg {
+    width: 14px;
+    height: 14px;
+    color: var(--color-brand);
+    flex-shrink: 0;
+  }
+
+  /* Progress */
+  .req-card__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+  }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--color-grey-200);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-track__fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .progress-pct {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-tertiary);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Footer row */
+  .req-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--sp-8);
+    border-top: 1px solid var(--color-grey-100);
+  }
+  .req-card__time {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+  .req-card__systems {
+    display: flex;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+  }
+  .sys-pill {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--color-grey-100);
+    color: var(--text-secondary);
+  }
+  .req-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-4);
+    font-family: var(--font);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-brand);
+    text-decoration: none;
+    padding: var(--sp-4) var(--sp-12);
+    border-radius: var(--radius-xs);
+    transition: background var(--transition);
+  }
+  .req-card__action:hover {
+    background: var(--color-brand-light);
+  }
+  .req-card__action svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Empty */
+  .empty-state {
+    text-align: center;
+    padding: var(--sp-64) var(--sp-32);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+  }
+  .empty-state svg {
+    width: 40px;
+    height: 40px;
+    color: var(--color-grey-300);
+    margin-bottom: var(--sp-12);
+  }
+  .empty-state h2 {
+    font-size: var(--text-h2);
+    font-weight: 600;
+    margin-bottom: var(--sp-8);
+  }
+  .empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: var(--sp-24);
+    font-size: var(--text-small);
+  }
+
+  /* Stats */
+  .stats-strip {
+    display: flex;
+    gap: var(--sp-16);
+  }
+  .stat-chip {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-4);
+    padding: var(--sp-8) var(--sp-16);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  .stat-chip__val {
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .stat-chip__label {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+  }
+
+  @media (max-width: 768px) {
+    .requests-main { padding: var(--sp-32) var(--sp-16); }
+    .requests-header { flex-direction: column; align-items: flex-start; gap: var(--sp-12); }
+    .stats-strip { flex-wrap: wrap; }
+    .attention-banner { flex-direction: column; gap: var(--sp-12); align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <a href="home.html" class="logo" aria-label="AI Entitlements Engine home">
+        <span class="logo-text"><span class="logo-mark">E</span><span class="logo-wordmark">ntitle<span class="logo-dot">.</span></span></span>
+        <span class="logo-sub">AI Entitlements Engine</span>
+      </a>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="app-nav">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="submit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">Submit</span>
+      </a>
+      <a href="dashboard.html" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Requests</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-content">
+  <main id="main-content" class="requests-main" aria-live="polite">
+    <div class="requests-header">
+      <h1>Requests</h1>
+      <a href="submit.html" class="btn btn-primary">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Request
+      </a>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" data-tab="active" aria-selected="true">Active <span class="tab-btn__count" id="count-active">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="history" aria-selected="false">History <span class="tab-btn__count" id="count-history">0</span></button>
+    </div>
+
+    <div id="tab-active">
+      <div id="attention-banner" style="margin-bottom: var(--sp-16);"></div>
+      <div class="card-list" id="active-list"></div>
+    </div>
+
+    <div id="tab-history" style="display:none;">
+      <div class="search-bar" style="margin-bottom: var(--sp-16);">
+        <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-bar__input" id="search-input" placeholder="Search all requests..." aria-label="Search requests">
+      </div>
+      <div class="card-list" id="history-list"></div>
+    </div>
+
+    <div class="stats-strip" id="stats-strip"></div>
+  </main>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let currentTab = 'active';
+let searchQuery = '';
+
+function getAccentColor(status) {
+  const map = {
+    submitted: 'var(--color-grey-300)',
+    idv_in_progress: 'var(--color-brand)',
+    orchestrating: 'var(--color-brand)',
+    agents_working: 'var(--color-brand)',
+    awaiting_approval: '#edc841',
+    provisioned: 'var(--color-success)',
+    rejected: 'var(--color-danger)',
+  };
+  return map[status] || 'var(--color-grey-300)';
+}
+
+function getSystemShortNames(systems) {
+  const map = {
+    'sys-domestic-wire': 'Wire',
+    'sys-international-wire': 'Intl Wire',
+    'sys-ach': 'ACH',
+    'sys-lockbox': 'Lockbox',
+    'sys-rtp': 'RTP',
+    'sys-cash-mgmt': 'Cash Mgmt',
+  };
+  return (systems || []).map(s => map[s] || s);
+}
+
+function renderCard(req) {
+  const pct = getProgressPercent(req.status);
+  const accent = getAccentColor(req.status);
+  const contextMsg = getContextMessage(req.status, req);
+  const systemTags = getSystemShortNames(req.identified_systems);
+  const isAwaiting = req.status === 'awaiting_approval';
+
+  return `
+    <article class="req-card" style="--card-accent: ${accent};">
+      <div class="req-card__top">
+        <div class="req-card__who">
+          <span class="req-card__name">${req.target_name}</span>
+          <span class="req-card__meta">${req.company_name} · Requested by ${req.requestor_name}</span>
+        </div>
+        <span class="badge badge-${getStatusClass(req.status)}">${formatStatus(req.status)}</span>
+      </div>
+
+      <p class="req-card__request">${req.request_text}</p>
+
+      <div class="req-card__context">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>${contextMsg}</span>
+      </div>
+
+      <div class="req-card__progress">
+        <div class="progress-track">
+          <div class="progress-track__fill" style="width: ${pct}%; background: ${accent};"></div>
+        </div>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+
+      <div class="req-card__footer">
+        <span class="req-card__time">${timeAgo(req.created_at)}</span>
+        <div class="req-card__systems">
+          ${systemTags.map(s => `<span class="sys-pill">${s}</span>`).join('')}
+        </div>
+        ${isAwaiting ? `
+          <a href="approve.html?id=${req.id}" class="req-card__action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Review
+          </a>
+        ` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function render() {
+  advanceTimers();
+
+  const requests = JSON.parse(localStorage.getItem('aie_requests') || '[]');
+  const active = requests.filter(r => !['provisioned', 'rejected'].includes(r.status));
+  const history = requests.filter(r => ['provisioned', 'rejected'].includes(r.status));
+
+  // Counts
+  document.getElementById('count-active').textContent = active.length;
+  document.getElementById('count-history').textContent = history.length;
+
+  // Active tab
+  const bannerEl = document.getElementById('attention-banner');
+  const awaiting = active.filter(r => r.status === 'awaiting_approval');
+  if (awaiting.length > 0) {
+    bannerEl.innerHTML = `
+      <div class="attention-banner attention-banner--action">
+        <div class="attention-banner__content">
+          <svg class="attention-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="attention-banner__text">${awaiting.length} request${awaiting.length > 1 ? 's' : ''} need${awaiting.length === 1 ? 's' : ''} your approval</span>
+        </div>
+        <a href="approve.html?id=${awaiting[0].id}" class="btn btn-primary">Review Now</a>
+      </div>
+    `;
+  } else {
+    bannerEl.innerHTML = '';
+  }
+
+  const activeList = document.getElementById('active-list');
+  if (active.length === 0) {
+    activeList.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <h2>All clear</h2>
+        <p>No active requests right now. Submit one to get started.</p>
+        <a href="submit.html" class="btn btn-primary">Submit a Request</a>
+      </div>
+    `;
+  } else {
+    activeList.innerHTML = active.slice().reverse().map(renderCard).join('');
+  }
+
+  // History tab
+  let filtered = history;
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    filtered = history.filter(r =>
+      r.target_name.toLowerCase().includes(q) ||
+      r.request_text.toLowerCase().includes(q) ||
+      r.company_name.toLowerCase().includes(q) ||
+      r.requestor_name.toLowerCase().includes(q)
+    );
+  }
+
+  const historyList = document.getElementById('history-list');
+  if (filtered.length === 0) {
+    historyList.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p>${history.length === 0 ? 'No completed requests yet.' : 'No results match your search.'}</p>
+      </div>
+    `;
+  } else {
+    historyList.innerHTML = filtered.slice().reverse().map(renderCard).join('');
+  }
+
+  // Stats
+  document.getElementById('stats-strip').innerHTML = `
+    <div class="stat-chip"><span class="stat-chip__val">${requests.length}</span><span class="stat-chip__label">Total</span></div>
+    <div class="stat-chip"><span class="stat-chip__val">${active.length}</span><span class="stat-chip__label">Active</span></div>
+    <div class="stat-chip"><span class="stat-chip__val">${history.length}</span><span class="stat-chip__label">Completed</span></div>
+  `;
+}
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    currentTab = btn.dataset.tab;
+    document.getElementById('tab-active').style.display = currentTab === 'active' ? '' : 'none';
+    document.getElementById('tab-history').style.display = currentTab === 'history' ? '' : 'none';
+  });
+});
+
+// Search
+document.getElementById('search-input').addEventListener('input', (e) => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+
+render();
+setInterval(render, 2000);
+</script>
+</body>
+</html>
