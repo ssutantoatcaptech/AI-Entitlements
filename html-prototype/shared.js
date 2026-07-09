@@ -12,7 +12,7 @@ const ROLE_LABELS = {
   employee: 'Employee',
   manager: 'Manager',
   bankops: 'Bank Operations',
-  admin: 'Super Admin'
+  admin: 'Developer'
 };
 
 function getRole() {
